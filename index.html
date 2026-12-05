@@ -4,318 +4,537 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="慶應義塾大学 ジャパンアニメカルチャー研究会（JACK）の公式サイト。2026年の蒼井翔太研究会をはじめ、これまでの活動を掲載しています。トークショー満員御礼、ご来場ありがとうございました！">
+  <meta name="theme-color" content="#b00018">
   <title>JACK | 慶應義塾大学 ジャパンアニメカルチャー研究会</title>
   <link rel="icon" href="jack-logo-cutout.png">
   <link rel="preload" as="image" href="jack-logo-cutout.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js"}}
-  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/shippori-mincho-b1@5.3.0/800.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bodoni-moda@5.3.0/opsz.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bodoni-moda@5.3.0/opsz-italic.min.css">
   <style>
     :root {
-      --paper: #f3f4f1;
-      --ink: #171917;
-      --quiet: #565b56;
-      --line: #cacfc8;
-      --violet: #6d20d9;
-      --violet-tint: #d8beff;
-      --violet-on-dark: #cda8ff;
-      --dark: #151817;
-      --dark-line: #3d423e;
-      --light: #f5f5ef;
-      --muted-light: #bdc4bd;
-      --gutter: clamp(18px, 4.7%, 84px);
-      --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-      --display: "Arial Black", Arial, "Helvetica Neue", sans-serif;
-      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+      --ruby: #c8001a;
+      --garnet: #1b0309;
+      --gold: #f0cf86;
+      --ice: #fff6f2;
+      --ink: #2a060d;
+      --gutter: clamp(18px, 4.7vw, 84px);
+      --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, serif;
+      --didone: "Bodoni Moda Variable", "Bodoni 72", Didot, "Hiragino Mincho ProN", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1rem/1.75 var(--sans); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background: #7a0014 radial-gradient(120% 90% at 28% 18%, #e4002a, #a00018 46%, #35040f 100%) fixed;
+      color: var(--ice);
+      font: 500 1rem/1.85 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
     img, svg { display: block; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; }
-    :focus-visible { outline: 2px solid #456bde; outline-offset: 5px; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
     [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-    .hero { background: var(--paper); overflow: clip; }
-    .hero-inner {
-      max-width: 1720px;
-      min-height: max(658px, min(88svh, 980px));
-      margin: 0 auto;
-      padding-inline: var(--gutter);
-      display: grid;
-      grid-template-columns: minmax(325px, 0.79fr) minmax(0, 1.42fr);
-      grid-template-rows: 76px minmax(30px, 1fr) auto auto minmax(28px, 1fr) 72px;
-      column-gap: 24px;
-    }
+    /* 宝石の面：スクロールとポインタで光が動く背景 */
+    .facets { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; }
 
-    .hero-identity, .hero-bottom { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
-    .hero-identity { grid-row: 1; border-bottom: 1px solid var(--line); }
-    .hero-brand { display: flex; align-items: center; gap: 10px; font: 900 1em/1 var(--display); }
-    .hero-brand img { width: 46px; height: 40px; object-fit: contain; }
-    .hero-meta, .eyebrow, .orbit-caption {
-      color: var(--quiet);
-      font: 600 1em/1.55 var(--mono);
-      text-transform: uppercase;
-    }
-    .hero-meta { display: flex; gap: 20px; align-items: center; }
-    .hero-meta span + span { border-left: 1px solid var(--line); padding-left: 20px; }
-    .hero-copy { grid-column: 1; grid-row: 3; min-width: 0; }
-    .eyebrow { margin: 0 0 16px; display: flex; align-items: center; gap: 8px; font-family: var(--sans); }
-    .eyebrow::before { content: ""; width: 9px; height: 9px; background: var(--violet); }
-    .hero-title {
-      margin: 0;
-      font: 900 5.25rem/.89 var(--display);
-      text-transform: uppercase;
-    }
-    .hero-highlight { background: linear-gradient(transparent 65%, var(--violet-tint) 65% 87%, transparent 87%); }
-    .hero-info { grid-column: 1; grid-row: 4; padding-top: 26px; min-width: 0; }
-    .hero-lead { max-width: 35em; margin: 0; color: var(--quiet); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 5px 19px; margin-top: 16px; }
-    .btn { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; font-weight: 750; }
-    .btn svg { width: 13px; height: 13px; }
-    .btn-line svg { color: #007e33; }
-    .btn-instagram svg { color: #973e69; }
-    .btn:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-    .orbit-stage {
+    /* ── トランプ ─────────────────────────── */
+    .card {
       position: relative;
-      grid-column: 2;
-      grid-row: 2 / 6;
-      margin-inline: -20px calc(-1 * var(--gutter));
-      min-width: 0;
-      overflow: hidden;
+      flex: none;
+      width: 10em;
+      height: 14em;
+      transform-style: preserve-3d;
+      transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--fan, 0deg)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     }
-    .orbit-stage.is-3d { cursor: grab; touch-action: pan-y pinch-zoom; }
-    .orbit-stage.is-dragging { cursor: grabbing; }
-    .orbit-stage::before, .orbit-stage::after {
+    .card::before, .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: .6em;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .card::before {
+      content: "";
+      transform: rotateY(180deg);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 .46em, rgba(255, 222, 228, .24) .46em .54em),
+        repeating-linear-gradient(-45deg, transparent 0 .46em, rgba(255, 222, 228, .24) .46em .54em),
+        linear-gradient(155deg, #e6002c, #8a0019);
+      box-shadow:
+        inset 0 0 0 100em rgba(22, 2, 8, var(--shade, 0)),
+        inset 0 0 0 .42em var(--ice),
+        inset 0 0 0 .5em var(--gold),
+        0 .5em 1.6em rgba(20, 0, 6, .4);
+    }
+    .card-face {
+      overflow: hidden;
+      background: var(--ice);
+      color: var(--pip, var(--ink));
+      box-shadow: 0 .5em 1.6em rgba(20, 0, 6, .42);
+    }
+    .card-face::after {
       content: "";
       position: absolute;
+      inset: 0;
+      background: #160208;
+      opacity: var(--shade, 0);
       pointer-events: none;
-      opacity: .45;
-      background: var(--line);
     }
-    .orbit-stage::before { left: 3%; right: 5%; top: 50%; height: 1px; }
-    .orbit-stage::after { top: 5%; bottom: 5%; left: 50%; width: 1px; }
-    .orbit-scene, .orbit-still { position: absolute; inset: 0; z-index: 1; }
-    .orbit-scene { pointer-events: none; }
-    .orbit-panel, .orbit-still img {
-      overflow: hidden;
-      border: 1px solid #ffffff65;
-      border-radius: 8px;
-      background: #d8dcd7;
-      box-shadow: 0 10px 24px #17191722;
+    .card[data-suit="heart"], .card[data-suit="diamond"] { --pip: var(--ruby); }
+    .idx {
+      position: absolute;
+      left: .34em;
+      top: .32em;
+      display: grid;
+      justify-items: center;
+      row-gap: .08em;
+      font: 700 1.85em/.95 var(--didone);
+      font-variant-numeric: lining-nums;
+      letter-spacing: -.02em;
     }
-    .orbit-panel { width: 286px; height: 199px; }
-    .orbit-logo-panel { background: var(--violet-tint); padding: 20px 30px; }
-    .orbit-panel img, .orbit-still img { object-fit: cover; object-position: center var(--crop, 51%); user-select: none; }
-    .orbit-panel img { width: 100%; height: 100%; }
-    .orbit-logo-panel img { object-fit: contain; }
-    .orbit-panel img:is([src="Photo01.JPG"], [src="Photo02.JPG"]) { transform: scale(1.28); }
-    .orbit-still img { position: absolute; aspect-ratio: 1.44; height: auto; }
-    .orbit-still img:nth-child(1) { top: 9%; left: 27%; width: 26%; transform: rotate(-12deg); }
-    .orbit-still img:nth-child(2) { top: 17%; right: 14%; width: 26%; transform: rotate(15deg); }
-    .orbit-still img:nth-child(3) { top: 51%; left: 13%; width: 28%; transform: rotate(12deg); }
-    .orbit-still img:nth-child(4) { right: 14%; bottom: 10%; width: 30%; transform: rotate(-9deg); }
-    .orbit-still img:nth-child(5) { top: 48%; left: 50%; width: 43%; transform: translate(-50%,-50%) rotate(-3deg); }
-    .orbit-stage.is-3d .orbit-still { visibility: hidden; }
-    .hero-bottom { grid-row: 6; border-top: 1px solid var(--line); gap: 12px; }
-    .archive-jump { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; font-weight: 800; }
-    .archive-jump svg { width: 16px; height: 16px; transition: transform .2s; }
-    .archive-jump:hover svg { transform: translateY(3px); }
-    .orbit-controls { display: flex; align-items: center; gap: 7px; }
-    .orbit-caption { margin-right: 10px; }
-    .orbit-controls button {
-      width: 42px;
-      height: 42px;
+    .idx b { font-weight: inherit; }
+    .idx svg { width: .56em; height: .56em; fill: currentColor; }
+    .idx--flip { left: auto; top: auto; right: .34em; bottom: .32em; rotate: 180deg; }
+    .court {
+      position: absolute;
+      inset: 1.5em 2.3em;
       display: grid;
       place-items: center;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      transition: background .2s, border-color .2s;
-    }
-    .orbit-controls button:hover { background: var(--violet); border-color: var(--violet); color: #fff; }
-    .orbit-controls button svg { width: 17px; height: 17px; }
-    .orbit-controls [aria-pressed="true"] .pause-icon, .orbit-controls [aria-pressed="false"] .play-icon { display: none; }
-
-    .section-inner, .footer-inner { width: min(1300px, 100%); margin-inline: auto; padding-inline: var(--gutter); }
-    .section-title {
-      margin: 0;
-      font: 900 1em/1.3 var(--display);
-      text-transform: uppercase;
-    }
-    .activity { background: var(--dark); color: var(--light); padding-block: 74px 98px; }
-    .activity-head { display: flex; align-items: baseline; justify-content: space-between; gap: 32px; margin-bottom: 38px; }
-    .activity .section-title { color: var(--violet-on-dark); }
-    .activity-note { max-width: 25em; margin: 0; color: var(--muted-light); }
-    .archive-feature {
-      position: relative;
-      isolation: isolate;
       overflow: hidden;
+      border: .07em solid currentColor;
+      border-radius: .2em;
+      background: linear-gradient(to bottom right, transparent 49.6%, currentColor 49.6% 50.4%, transparent 50.4%);
+    }
+    .court b { font: 900 8.4em/1 var(--didone); letter-spacing: -.04em; translate: -.03em -.02em; text-shadow: .03em .03em 0 var(--ice), -.03em -.03em 0 var(--ice); }
+    .card-photo { position: absolute; inset: .48em; border-radius: .26em; background: #3a0a12 center / cover no-repeat; }
+    .card-names {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      margin: 0;
+      translate: -50% -50%;
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+      font: 800 1.7em/1.3 var(--mincho);
+      letter-spacing: .1em;
+      color: var(--ruby);
+    }
+    .card-names span { display: block; }
+    .card-names span + span { padding-top: 1.15em; }
+    .card-art { position: absolute; inset: .5em; }
+    .card-art img { width: 100%; height: 100%; object-fit: contain; }
+    .card--wide { width: 14em; height: 10em; }
+    .card--wide .card-art img { object-fit: cover; border-radius: .26em; }
+
+    [data-tilt] { transition: transform .9s cubic-bezier(.2, .75, .2, 1); }
+    [data-tilt].is-tilting { transition-duration: .1s; transition-delay: 0s; }
+    [data-tilt] .card-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .9), transparent 44%),
+        linear-gradient(115deg, transparent 22%, rgba(76, 232, 255, .45) 38%, rgba(255, 79, 216, .4) 50%, rgba(255, 214, 102, .4) 62%, transparent 78%) var(--gx, 50%) var(--gy, 50%) / 240% 240%;
+      mix-blend-mode: hard-light;
+      transition: opacity .35s;
+    }
+    [data-tilt].is-tilting .card-face::before { opacity: .55; }
+
+    /* ── ヒーロー ─────────────────────────── */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      overflow: clip;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(95% 72% at 50% 38%, transparent 34%, rgba(27, 3, 9, .5) 100%);
+    }
+    .bar {
+      position: relative;
+      z-index: 3;
       display: flex;
       align-items: center;
-      min-height: 516px;
-      padding: 40px;
-      margin-bottom: 46px;
-      background: #1a1e25;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px var(--gutter);
     }
-    .archive-feature-media { position: absolute; inset: 0 0 0 32%; overflow: hidden; }
-    .archive-feature-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #1a1e25, #1a1e2575 47%, #1a1e250d), linear-gradient(0deg, #1a1e25, transparent 42%, transparent 80%, #1a1e2566);
+    .brand { font: italic 900 1rem/1 var(--didone); letter-spacing: .04em; }
+    .bar-meta { display: flex; gap: 18px; margin: 0; font: italic 600 1rem/1.3 var(--didone); }
+    .bar-meta span + span { border-left: 1px solid rgba(255, 246, 242, .5); padding-left: 18px; }
+
+    .stage {
+      --r: clamp(150px, min(42vw, 44svh), 560px);
+      --u: clamp(7.4px, min(2.05vw, 1.42svh), 17px);
+      position: relative;
+      min-height: clamp(280px, 48svh, 560px);
+      cursor: grab;
+      touch-action: pan-y pinch-zoom;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    .archive-feature-track { display: flex; width: max-content; height: 100%; animation: archive-pan 32s linear infinite; }
-    .archive-feature-gallery { display: flex; align-items: center; gap: 24px; padding-right: 24px; }
-    .archive-feature-gallery img { width: 390px; height: 390px; object-fit: contain; }
-    .archive-feature-gallery .archive-whiteboard { width: 510px; }
-    @keyframes archive-pan { to { transform: translateX(-50%); } }
-    .talk-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .talk-fx::before, .talk-fx::after, .talk-orange-sweep {
-      content: "";
+    .stage.is-dragging { cursor: grabbing; }
+    .beam {
       position: absolute;
-      inset: -30% 0;
+      left: var(--x);
+      top: 50%;
+      width: 44vmax;
+      height: 170vmax;
+      translate: -50% -50%;
+      rotate: var(--rot);
+      background: linear-gradient(90deg, transparent, rgba(255, 79, 216, .5) 26%, rgba(255, 220, 120, .5) 42%, rgba(76, 232, 255, .55) 58%, rgba(106, 59, 255, .5) 76%, transparent);
+      -webkit-mask-image: linear-gradient(transparent 8%, #000 38%, #000 62%, transparent 92%);
+      mask-image: linear-gradient(transparent 8%, #000 38%, #000 62%, transparent 92%);
       mix-blend-mode: screen;
-      animation: light-sweep 9s ease-in-out infinite alternate;
+      opacity: .55;
+      pointer-events: none;
+      animation: beam-drift 15s ease-in-out infinite alternate;
     }
-    .talk-fx::before { background: linear-gradient(111deg, transparent 30%, #d42b4090 48%, transparent 65%); animation-delay: -3s; }
-    .talk-fx::after { background: linear-gradient(70deg, transparent 31%, #256bffae 49%, transparent 66%); animation-delay: -6s; animation-direction: alternate-reverse; }
-    .talk-orange-sweep { background: linear-gradient(119deg, transparent 38%, #f67c383d 51%, transparent 64%); animation-delay: -4s; }
-    @keyframes light-sweep {
-      from { transform: translateX(-48%); opacity: .35; }
-      to { transform: translateX(44%); opacity: .75; }
+    .beam--b { animation-delay: -7s; animation-direction: alternate-reverse; opacity: .42; }
+    @keyframes beam-drift {
+      from { transform: translateX(-9vmax); }
+      to { transform: translateX(9vmax); }
     }
-    .archive-feature-copy { position: relative; width: min(55%, 36rem); }
-    .archive-feature::after {
-      content: "";
+
+    .scene { position: absolute; inset: 0; perspective: 1900px; perspective-origin: 50% 36%; pointer-events: none; }
+    .world { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .emblem {
       position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 14%, #1a1e2599 49%, transparent 69%);
+      left: 50%;
+      top: 41%;
+      width: clamp(206px, min(58vw, 46svh), 580px);
+      height: auto;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 18px 34px rgba(27, 3, 9, .6));
+      animation: emblem-in 1.5s cubic-bezier(.16, .9, .25, 1) both;
+    }
+    @keyframes emblem-in {
+      from { transform: translate(-50%, -50%) scale(.72); opacity: 0; filter: drop-shadow(0 18px 34px rgba(27, 3, 9, .6)) brightness(3); }
+    }
+    .orbit { position: absolute; left: 50%; top: 57%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateZ(-4deg) rotateX(-10deg); }
+    .ring { position: absolute; transform-style: preserve-3d; animation: ring-spin 46s linear infinite; }
+    .ring.is-driven { animation: none; }
+    @keyframes ring-spin { to { transform: rotateY(-360deg); } }
+    .slot {
+      position: absolute;
+      left: calc(var(--u) * -5);
+      top: calc(var(--u) * -7);
+      font-size: var(--u);
+      transform-style: preserve-3d;
+      transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(calc(var(--r) * var(--grow, 1)));
+    }
+
+    .streak {
+      position: absolute;
+      left: 50%;
+      top: 41%;
+      width: min(180vw, 2600px);
+      height: 3px;
+      translate: -50% -50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 200, 210, .0) 12%, #fff 50%, rgba(255, 200, 210, 0) 88%, transparent);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      animation: streak-breathe 6.5s ease-in-out infinite;
+    }
+    .streak::before, .streak::after { content: ""; position: absolute; }
+    .streak::before { inset: -46px 18%; background: radial-gradient(closest-side, rgba(255, 96, 128, .6), transparent); }
+    .streak::after { inset: 9px 8% -11px; background: linear-gradient(90deg, transparent, rgba(76, 232, 255, .75) 34%, rgba(255, 79, 216, .75) 66%, transparent); }
+    @keyframes streak-breathe {
+      0%, 100% { transform: scaleX(.72); opacity: .55; }
+      50% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .burst {
+      position: absolute;
+      left: calc(50% + var(--bx) + var(--px, 0) * var(--k, 0) * 1px);
+      top: calc(var(--by) + var(--py, 0) * var(--k, 0) * .6px);
+      width: var(--bs);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      background: radial-gradient(closest-side, #fff 0, rgba(255, 255, 255, .92) 3%, rgba(255, 176, 196, .6) 9%, rgba(255, 60, 100, .2) 30%, transparent 64%);
+      mix-blend-mode: screen;
       pointer-events: none;
     }
-    .archive-feature-copy { z-index: 1; }
-    .archive-feature h3 { margin: 8px 0 18px; font-size: inherit; line-height: 1.25; }
-    .archive-feature-year, .timeline-year { color: var(--violet-on-dark); font: 900 1em/1.45 var(--display); white-space: nowrap; }
-    .archive-feature-story, .timeline-item p { color: var(--muted-light); }
-    .archive-feature-story { color: #e5e7e4; }
-    .archive-feature-story p, .timeline-item p { margin: 0; }
-    .archive-feature-story p + p, .timeline-item p + p { margin-top: 8px; }
-    .archive-feature-story strong { color: var(--light); }
-    .archive-feature-thanks { margin: 20px 0 0; }
-    .archive-feature-thanks strong { display: block; color: var(--violet-on-dark); }
-    .archive-feature-thanks strong span { display: inline-block; }
-    .timeline { border-top: 1px solid var(--dark-line); }
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 164px minmax(0, 1fr);
-      gap: 5px 24px;
-      padding: 27px 0;
-      border-bottom: 1px solid var(--dark-line);
+    .burst::before, .burst::after { content: ""; position: absolute; inset: 0; }
+    .burst::before {
+      background: repeating-conic-gradient(from 8deg, transparent 0 13deg, rgba(255, 255, 255, .34) 14.2deg, transparent 15.4deg 30deg);
+      -webkit-mask-image: radial-gradient(closest-side, #000 6%, transparent 78%);
+      mask-image: radial-gradient(closest-side, #000 6%, transparent 78%);
+      animation: burst-turn 48s linear infinite;
     }
-    .timeline-year { grid-row: 1 / span 3; }
-    .timeline-item h3 { margin: 0 0 4px; font-size: inherit; line-height: 1.45; }
-    .timeline-item p { grid-column: 2; }
-    .timeline-item p + p { margin-top: 0; }
+    .burst::after {
+      inset: -40% -90%;
+      background:
+        linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% 2px no-repeat,
+        linear-gradient(transparent 22%, rgba(255, 255, 255, .9) 50%, transparent 78%) center / 2px 100% no-repeat;
+    }
+    @keyframes burst-turn { to { rotate: 1turn; } }
 
-    .join { padding-block: 74px 84px; }
-    .join-layout { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 52px; }
-    .join-copy p { max-width: 32em; margin: 22px 0 0; color: var(--quiet); }
-    .join-cards { border-top: 1px solid var(--line); }
-    .contact-card {
-      display: grid;
+    .ghost {
+      position: absolute;
+      left: calc(50% + var(--gx) + var(--px, 0) * var(--k) * 1px);
+      top: calc(var(--gy) + var(--py, 0) * var(--k) * .6px);
+      width: var(--gs);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, transparent 52%, var(--gc) 80%, transparent 100%);
+      mix-blend-mode: screen;
+      opacity: .5;
+      pointer-events: none;
+    }
+    .ghost--hex { border-radius: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: var(--gc); opacity: .14; }
+
+    .spark { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); fill: #fff; translate: -50% -50%; filter: drop-shadow(0 0 6px rgba(255, 150, 175, .9)); pointer-events: none; animation: twinkle var(--d) ease-in-out var(--delay) infinite; }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(.15) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1) rotate(45deg); opacity: 1; }
+    }
+
+    .loose { position: absolute; left: var(--x); top: var(--y); filter: blur(var(--blur)); opacity: var(--o, 1); pointer-events: none; animation: loose-drift var(--d) ease-in-out infinite alternate; }
+    .loose-p { perspective: 60em; font-size: var(--u2); }
+    .loose .card { transform: rotate3d(var(--ax), var(--ay), var(--az), 40deg); animation: tumble var(--d) linear var(--delay) infinite; }
+    @keyframes tumble {
+      from { transform: rotate3d(var(--ax), var(--ay), var(--az), 0turn); }
+      to { transform: rotate3d(var(--ax), var(--ay), var(--az), 1turn); }
+    }
+    @keyframes loose-drift {
+      from { translate: 0 -14px; }
+      to { translate: 0 18px; }
+    }
+
+    .hero-copy { position: relative; z-index: 1; display: grid; justify-items: center; padding: 16px var(--gutter) 0; text-align: center; }
+    /* 文字の下だけを暗くして、宝石の明るい面の上でも読めるようにする */
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: -34px -100vw -600px;
+      z-index: -1;
+      background: linear-gradient(to bottom, transparent, rgba(27, 3, 9, .55) 60px, rgba(27, 3, 9, .82) 170px, rgba(27, 3, 9, .94) 330px);
+      pointer-events: none;
+    }
+    .hero-title { margin: 0; display: grid; justify-items: center; gap: 6px; }
+    .hero-sub { font: 800 1rem/1.5 var(--mincho); letter-spacing: .34em; margin-right: -.34em; color: var(--gold); text-shadow: 0 1px 2px rgba(27, 3, 9, .9), 0 0 14px rgba(27, 3, 9, .85); }
+    .hero-name {
+      font: 800 clamp(1.5rem, 4.3vw, 3.3rem)/1.3 var(--mincho);
+      font-feature-settings: "palt";
+      letter-spacing: .05em;
+      text-shadow: 0 0 26px rgba(255, 40, 80, .75), 0 2px 0 rgba(27, 3, 9, .6);
+    }
+    .hero-name span { display: inline-block; }
+    .hero-lead { max-width: 51em; margin: 12px 0 0; color: rgba(255, 246, 242, .92); }
+    .hero-lead span { display: inline-block; text-wrap: balance; }
+    .hero-lead, .sec-note, .invite-copy { word-break: auto-phrase; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 20px; }
+    .gem {
+      --cut: 11px;
+      position: relative;
+      display: inline-flex;
       align-items: center;
-      grid-template-columns: 26px minmax(0, 1fr) auto 20px;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 22px;
+      font-weight: 750;
+      background: rgba(255, 246, 242, .9);
+      color: var(--garnet);
+      clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+      transition: background .2s, color .2s;
+    }
+    .gem svg { width: 15px; height: 15px; }
+    .gem--line { background: var(--ice); }
+    .gem--line svg { color: #007e33; }
+    .gem--ghost { background: rgba(255, 246, 242, .7); isolation: isolate; color: var(--ice); }
+    .gem--ghost::before {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      z-index: -1;
+      background: linear-gradient(135deg, #9d0018, #5a0612);
+      clip-path: polygon(calc(var(--cut) - .6px) 0, calc(100% - var(--cut) + .6px) 0, 100% calc(var(--cut) - .6px), 100% calc(100% - var(--cut) + .6px), calc(100% - var(--cut) + .6px) 100%, calc(var(--cut) - .6px) 100%, 0 calc(100% - var(--cut) + .6px), 0 calc(var(--cut) - .6px));
+      transition: opacity .2s;
+    }
+    .gem:hover, .gem:focus-visible { background: var(--gold); color: var(--garnet); outline: none; }
+    .gem--ghost:hover::before, .gem--ghost:focus-visible::before { opacity: 0; }
+
+    .hero-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--gutter) calc(clamp(16px, 3.2vw, 46px) + 10px); }
+    .archive-jump { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: italic 700 1rem/1 var(--didone); }
+    .archive-jump svg { width: 16px; height: 16px; transition: transform .2s; }
+    .archive-jump:hover svg { transform: translateY(3px); }
+    .pause {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgba(255, 246, 242, .6);
+      border-radius: 50%;
+      background: rgba(27, 3, 9, .35);
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .pause:hover { background: var(--ice); color: var(--garnet); }
+    .pause svg { width: 16px; height: 16px; }
+    .pause[aria-pressed="true"] .pause-icon, .pause[aria-pressed="false"] .play-icon { display: none; }
+    .hero.is-paused *, .hero.is-away * { animation-play-state: paused !important; }
+
+    /* ── Event Archive ────────────────────── */
+    .archive { position: relative; padding-block: clamp(70px, 9vw, 128px) clamp(76px, 9vw, 124px); background: linear-gradient(rgba(27, 3, 9, .95), rgba(27, 3, 9, .975)); }
+    .cut { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(16px, 3.2vw, 46px); }
+    .wrap { width: min(1300px, 100%); margin-inline: auto; padding-inline: var(--gutter); }
+    .sec-head { display: grid; justify-items: center; gap: 14px; margin-bottom: clamp(38px, 5.4vw, 70px); text-align: center; }
+    .sec-title { display: flex; align-items: center; gap: 14px; margin: 0; color: var(--gold); font: italic 800 1rem/1.3 var(--didone); letter-spacing: .08em; }
+    .sec-title svg { width: 13px; height: 13px; fill: #fff; filter: drop-shadow(0 0 6px rgba(255, 120, 150, 1)); }
+    .sec-head::after { content: ""; width: min(360px, 76%); height: 1px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 12px 1px rgba(255, 80, 115, .9); }
+    .sec-note { order: 3; max-width: 31em; margin: 0; color: rgba(255, 246, 242, .8); text-wrap: pretty; }
+
+    .feature {
+      --cut: clamp(18px, 2.6vw, 34px);
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(20px, 3.6vw, 60px);
+      padding: clamp(30px, 4.4vw, 66px);
+      background: linear-gradient(128deg, #d6001f, #98001a 40%, #4c0612 74%, #2b040d);
+      clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+    }
+    .feature::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(118deg, rgba(255, 255, 255, .2) 0 11%, transparent 11.15%),
+        linear-gradient(203deg, rgba(255, 70, 110, .34) 0 17%, transparent 17.15%),
+        linear-gradient(336deg, rgba(10, 0, 4, .34) 0 23%, transparent 23.15%),
+        linear-gradient(64deg, rgba(255, 40, 80, .22) 0 14%, transparent 14.15%);
+    }
+    .feature-flare { position: absolute; left: 31%; top: 9%; width: 120%; height: 2px; translate: -50% 0; z-index: -1; background: linear-gradient(90deg, transparent, #fff 50%, transparent); box-shadow: 0 0 22px 5px rgba(255, 110, 140, .55); mix-blend-mode: screen; }
+    .fan { --u: clamp(10.5px, 1.5vw, 19px); position: relative; height: calc(var(--u) * 18.4); font-size: var(--u); perspective: 70em; }
+    .fan .card { position: absolute; left: 50%; top: 50%; margin: -7em 0 0 -5em; }
+    .fan .card--wide { margin: -5em 0 0 -7em; }
+    .feature-date, .deal-date { display: block; color: var(--gold); font: italic 700 1rem/1.5 var(--didone); font-variant-numeric: lining-nums; letter-spacing: .04em; }
+    .feature h3 { margin: 2px 0 16px; font: 800 1rem/1.5 var(--mincho); letter-spacing: .12em; }
+    .feature-story p { margin: 0; color: rgba(255, 246, 242, .92); }
+    .feature-story p + p { margin-top: 8px; }
+    .feature-story strong { color: #fff; font-weight: 800; box-shadow: inset 0 -.5em 0 rgba(240, 207, 134, .38); }
+    .feature-thanks { margin: 22px 0 0; font: 800 1rem/1.7 var(--mincho); letter-spacing: .08em; }
+    .feature-thanks strong { display: block; color: var(--gold); font-weight: inherit; }
+    .feature-thanks span { display: inline-block; }
+
+    .hand { --u: clamp(13px, 1.42vw, 19px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 42px); margin-top: clamp(54px, 7.4vw, 104px); }
+    .deal { display: grid; align-content: start; gap: 26px; }
+    .flip { justify-self: center; font-size: var(--u); perspective: 70em; }
+    .deal.is-facedown .card { transform: rotate(0deg) rotateY(180deg); }
+    .deal .card { transition-delay: calc(var(--k, 0) * 130ms); }
+    .deal-copy h3 { margin: 2px 0 10px; font: 800 1rem/1.5 var(--mincho); letter-spacing: .1em; }
+    .deal-copy p { margin: 0; color: rgba(255, 246, 242, .78); text-wrap: pretty; }
+    .deal-copy .lede { margin-bottom: 6px; color: var(--ice); font: 800 1rem/1.7 var(--mincho); }
+
+    /* ── Welcome ──────────────────────────── */
+    .join { position: relative; overflow: hidden; overflow: clip; padding: clamp(76px, 10vw, 150px) var(--gutter); }
+    .join::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(75% 85% at 50% 50%, rgba(27, 3, 9, .05), rgba(27, 3, 9, .55)); }
+    .join .cut { bottom: auto; top: -1px; rotate: 180deg; }
+    .join-flare { position: absolute; left: 50%; top: 50%; width: min(150vw, 2000px); height: 2px; translate: -50% -50%; background: linear-gradient(90deg, transparent, #fff 50%, transparent); box-shadow: 0 0 34px 8px rgba(255, 110, 140, .6); mix-blend-mode: screen; pointer-events: none; }
+    .invite-stack { position: relative; width: min(470px, 100%); margin-inline: auto; }
+    .invite-back {
+      position: absolute;
+      inset: 0;
+      border-radius: clamp(14px, 2vw, 22px);
+      font-size: 30px;
+      rotate: var(--fan);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 .46em, rgba(255, 222, 228, .24) .46em .54em),
+        repeating-linear-gradient(-45deg, transparent 0 .46em, rgba(255, 222, 228, .24) .46em .54em),
+        linear-gradient(155deg, #e6002c, #8a0019);
+      box-shadow: inset 0 0 0 .42em var(--ice), inset 0 0 0 .5em var(--gold), 0 24px 60px rgba(20, 0, 6, .5);
+    }
+    .invite {
+      position: relative;
+      padding: clamp(84px, 9vw, 100px) clamp(26px, 6vw, 46px);
+      border-radius: clamp(14px, 2vw, 22px);
+      background: var(--ice);
+      color: var(--ruby);
+      box-shadow: 0 30px 80px rgba(20, 0, 6, .55);
+      rotate: -1.4deg;
+    }
+    .invite::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(200, 0, 26, .4); border-radius: clamp(8px, 1.2vw, 14px); pointer-events: none; }
+    .invite > .idx { font-size: 2.2rem; left: .62em; top: .56em; }
+    .invite > .idx--flip { left: auto; top: auto; right: .62em; bottom: .56em; }
+    .invite-copy { margin: 0 0 26px; color: #5d3840; text-wrap: pretty; }
+    .invite-links { border-top: 1px solid rgba(42, 6, 13, .18); color: var(--ink); }
+    .link-row {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto 18px;
+      align-items: center;
       gap: 13px;
-      min-height: 74px;
-      padding: 12px;
-      border-bottom: 1px solid var(--line);
+      min-height: 72px;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(42, 6, 13, .18);
       transition: background .2s;
     }
-    .contact-card:hover { background: #e5e8e2; }
-    .contact-icon svg { width: 23px; height: 23px; }
-    .contact-icon.line { color: #007e33; }
-    .contact-icon.instagram { color: #973e69; }
-    .contact-card h3 { grid-column: 2; margin: 0; font-size: inherit; line-height: 1.35; }
-    .contact-card h3 span { display: block; color: var(--quiet); font: 600 1em/1.4 var(--mono); text-transform: uppercase; }
-    .contact-badge { grid-column: 3; grid-row: 1; justify-self: end; padding-inline: 6px; background: var(--violet-tint); font: 800 1em/1.65 var(--mono); }
-    .contact-icon { grid-column: 1; grid-row: 1; }
-    .contact-arrow { grid-column: 4; grid-row: 1; justify-self: end; }
-    .site-footer { border-top: 1px solid var(--line); }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 86px; padding-block: 16px; }
-    .footer-logo { display: flex; align-items: center; gap: 8px; font: 900 1em/1 var(--display); }
-    .footer-logo img { width: 32px; height: 28px; object-fit: contain; }
-    .footer-copy { margin: 0; color: var(--quiet); }
+    .link-row:hover { background: rgba(200, 0, 26, .07); }
+    .link-row:focus-visible { outline-color: var(--ruby); outline-offset: -2px; }
+    .link-icon svg { width: 23px; height: 23px; }
+    .link-icon.line { color: #007e33; }
+    .link-icon.instagram { color: #973e69; }
+    .link-name { grid-column: 2; font-weight: 700; line-height: 1.35; }
+    .link-name span { display: block; color: #7b565d; font: italic 600 1rem/1.4 var(--didone); }
+    .link-badge { grid-column: 3; padding: 0 10px; background: var(--ruby); color: var(--ice); font: italic 700 1rem/1.6 var(--didone); }
+    .link-arrow { grid-column: 4; justify-self: end; }
 
-    @media (max-width: 1320px) {
-      .hero-title { font-size: 4.5rem; }
+    .site-footer { position: relative; background: rgba(18, 2, 7, .96); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 92px; padding-block: 18px; }
+    .footer-logo { display: flex; align-items: center; gap: 10px; font: italic 900 1rem/1 var(--didone); letter-spacing: .04em; }
+    .footer-logo img { width: 40px; height: 34px; object-fit: contain; }
+    .footer-copy { margin: 0; color: rgba(255, 246, 242, .7); }
+
+    @media (min-width: 1180px) {
+      .hero-copy { padding-bottom: calc(clamp(16px, 3.2vw, 46px) + 34px); }
+      .hero-foot { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+      .hero-foot > * { pointer-events: auto; }
     }
-    @media (max-height: 770px) {
-      .activity { padding-top: 42px; }
-    }
-    @media (max-width: 980px) {
-      .hero-inner { min-height: max(608px, min(88svh, 820px)); grid-template-columns: minmax(285px, .86fr) minmax(0, 1.15fr); }
-      .hero-title { font-size: 3.75rem; }
-      .archive-feature { padding: 30px; }
-      .archive-feature-copy { width: 62%; }
+    @media (max-width: 1080px) {
+      .hand { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 54px; --u: clamp(13px, 2.1vw, 19px); }
     }
     @media (max-width: 820px) {
-      .hero-inner { min-height: 0; display: flex; flex-direction: column; }
-      .hero-identity { min-height: 58px; }
-      .hero-brand { gap: 5px; }
-      .hero-brand img { width: 36px; height: 32px; }
-      .hero-meta { gap: 8px; }
-      .hero-meta span + span { padding-left: 8px; }
-      .hero-copy { padding-top: 24px; }
-      .eyebrow { margin-bottom: 10px; }
-      .hero-title { font-size: 3rem; line-height: .95; }
-      .hero-title br:first-of-type { display: none; }
-      .orbit-stage { height: min(84vw, 442px); margin-inline: calc(-1 * var(--gutter)); }
-      .hero-info { padding: 0 0 10px; }
-      .hero-lead { line-height: 1.62; }
-      .hero-actions { margin-top: 8px; gap: 0 13px; }
-      .btn { min-height: 41px; }
-      .hero-bottom { min-height: 61px; }
-      .orbit-caption { display: none; }
-      .orbit-controls { gap: 5px; }
-      .orbit-controls button { width: 40px; height: 40px; }
-      .archive-jump { gap: 5px; }
-
-      .activity, .join { padding-block: 45px 52px; }
-      .activity-head { display: block; margin-bottom: 24px; }
-      .activity-note { margin-top: 14px; }
-      .archive-feature { min-height: 0; display: block; padding: 252px 20px 27px; margin-inline: calc(-1 * var(--gutter)); margin-bottom: 25px; }
-      .archive-feature-media { inset: 0 0 auto; height: 277px; }
-      .archive-feature-media::after { background: linear-gradient(0deg, #1a1e25, #1a1e2508 47%); }
-      .archive-feature::after { background: linear-gradient(0deg, #1a1e257a, #1a1e255e 50%, transparent 80%); }
-      .archive-feature-gallery img { width: 236px; height: 236px; }
-      .archive-feature-gallery .archive-whiteboard { width: 294px; }
-      .archive-feature-copy { width: 100%; }
-      .timeline-item { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 20px; }
-      .timeline-year, .timeline-item p { grid-column: 1; grid-row: auto; }
-      .timeline-item h3 { margin-top: 4px; }
-      .join-layout { grid-template-columns: 1fr; gap: 24px; }
+      .bar { padding-block: 12px; }
+      .stage { min-height: clamp(270px, 40svh, 440px); }
+      .bar-meta { gap: 10px; }
+      .bar-meta span + span { padding-left: 10px; }
+      .hero-lead { line-height: 1.75; }
+      .gem { min-height: 44px; padding: 0 16px; }
+      .feature { grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--gutter) * -.45); }
+      .fan { --u: clamp(10px, 2.9vw, 15px); }
+      .hand { grid-template-columns: minmax(0, 1fr); row-gap: 34px; --u: 9.6px; }
+      .deal { grid-template-columns: auto minmax(0, 1fr); gap: 18px; }
+      .flip { justify-self: start; }
+      .invite { rotate: -.8deg; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
     }
-    @media (max-width: 425px) {
-      .hero-title { font-size: 2.5625rem; }
-    }
-    @media (max-width: 450px) {
-      .hero-meta { display: grid; gap: 0; text-align: right; line-height: 1.2; }
-      .hero-meta span + span { border: 0; padding: 0; }
-    }
-    @media (max-width: 365px) {
-      .hero-identity { min-height: 52px; }
-      .hero-copy { padding-top: 17px; }
-      .hero-title { font-size: 2.2rem; }
-      .orbit-stage { height: min(69vw, 245px); }
-      .hero-actions { gap: 0 8px; }
-      .btn { min-height: 36px; }
-      .hero-bottom { min-height: 53px; }
+    @media (max-width: 400px) {
+      .bar-meta span:first-child { display: none; }
+      .bar-meta span + span { border: 0; padding: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
@@ -323,353 +542,633 @@
   </style>
 </head>
 <body>
+  <canvas class="facets" aria-hidden="true"></canvas>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="spade" viewBox="0 0 24 24"><path d="M12 1.5C8.2 6.6 2.8 9.6 2.8 14.3c0 2.6 2 4.6 4.5 4.6 1.4 0 2.7-.6 3.5-1.7-.2 2.1-.9 3.8-2.3 5.3h7c-1.4-1.5-2.1-3.2-2.3-5.3.8 1.1 2.1 1.7 3.5 1.7 2.5 0 4.5-2 4.5-4.6C21.2 9.6 15.8 6.6 12 1.5z"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.8C5.2 15.9 1.8 12.500 1.8 8.300c0-3 2.400-5.400 5.300-5.400 2 0 3.800 1.100 4.900 2.800 1.100-1.700 2.900-2.800 4.900-2.800 2.900 0 5.300 2.400 5.300 5.400 0 4.200-3.400 7.600-10.200 13.500z"/></symbol>
+      <symbol id="diamond" viewBox="0 0 24 24"><path d="M12 1c2.300 4 5.200 7.600 8.600 11-3.400 3.400-6.300 7-8.600 11-2.300-4-5.200-7.600-8.600-11C6.800 8.600 9.700 5 12 1z"/></symbol>
+      <symbol id="club" viewBox="0 0 24 24"><path d="M12 1.800a4.500 4.500 0 0 0-3.700 7.100 4.500 4.500 0 1 0 2.500 8c-.2 2.200-.9 3.900-2.300 5.600h7c-1.400-1.700-2.100-3.400-2.300-5.600a4.500 4.500 0 1 0 2.500-8A4.500 4.500 0 0 0 12 1.800z"/></symbol>
+      <symbol id="glint" viewBox="0 0 24 24"><path d="M12 0c.8 7.400 4.600 11.200 12 12-7.400.8-11.200 4.600-12 12-.8-7.400-4.600-11.200-12-12C7.400 11.200 11.200 7.400 12 0z"/></symbol>
+      <symbol id="i-line" viewBox="0 0 24 24"><path fill="currentColor" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></g></symbol>
+    </defs>
+  </svg>
+
   <main id="top">
     <section class="hero" id="jack" aria-labelledby="heroTitle">
-      <div class="hero-inner">
-        <div class="hero-identity">
-          <a class="hero-brand" href="#top"><img src="jack-logo-cutout.png" width="46" height="40" alt="">JACK</a>
-          <div class="hero-meta">
-            <span>Keio University</span>
-            <span>Since 2021</span>
-          </div>
-        </div>
-        <div class="hero-copy">
-          <p class="eyebrow">慶應義塾大学 公認サークル</p>
-          <h1 class="hero-title" id="heroTitle">
-            Japan<br>
-            <span class="hero-highlight">Anime</span><br>
-            Culture
-          </h1>
-        </div>
-        <div class="orbit-stage" id="orbit-stage" aria-hidden="true">
-          <div class="orbit-still">
-            <img src="Photo03.JPG" alt="" decoding="async" style="--crop: 57%">
-            <img src="Photo04.JPG" alt="" decoding="async" style="--crop: 57%">
-            <img src="Photo02.JPG" alt="" decoding="async">
-            <img src="Photo03.JPG" alt="" decoding="async" style="--crop: 66%">
-            <img src="Photo01.JPG" alt="" decoding="async" fetchpriority="high">
-          </div>
-          <div class="orbit-scene"></div>
-        </div>
-        <div class="hero-info">
-          <p class="hero-lead">
-            声優・アニメ業界の方々をお招きし、学園祭で記憶に残るイベントをつくる。
-            ジャパンアニメカルチャー研究会は、アニメ文化を中心に人と企画が集まる慶應義塾大学のサークルです。
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-line" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-              LINE OpenChat
-            </a>
-            <a class="btn btn-x" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              Follow on X
-            </a>
-            <a class="btn btn-instagram" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
-              Follow on Instagram
-            </a>
-          </div>
-        </div>
+      <div class="bar">
+        <a class="brand" href="#top">JACK</a>
+        <p class="bar-meta"><span>Keio University</span><span>Since 2021</span></p>
+      </div>
 
-        <div class="hero-bottom">
-          <a class="archive-jump" href="#activity">
-            Event Archive
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
-          </a>
-          <div class="orbit-controls" role="group" aria-label="活動写真のギャラリー" hidden>
-            <span class="orbit-caption" aria-hidden="true">01 / 08</span>
-            <button type="button" data-orbit-step="-1" aria-label="前の写真" title="前の写真">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button type="button" data-orbit-pause aria-pressed="false" aria-label="写真の自動回転を停止" title="自動回転を停止">
-              <svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
-              <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>
-            </button>
-            <button type="button" data-orbit-step="1" aria-label="次の写真" title="次の写真">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
+      <div class="stage" id="stage" aria-hidden="true">
+        <span class="beam" style="--x: 6%; --rot: 24deg"></span>
+        <span class="beam beam--b" style="--x: 97%; --rot: -31deg"></span>
+        <div class="scene">
+          <div class="world">
+            <img class="emblem" src="jack-logo-cutout.png" width="1254" height="1056" alt="" fetchpriority="high" draggable="false">
+            <div class="orbit"><div class="ring"></div></div>
           </div>
         </div>
+        <span class="ghost" style="--gx: 9vw; --gy: 58%; --gs: 110px; --gc: rgba(76, 232, 255, .55); --k: -34"></span>
+        <span class="ghost ghost--hex" style="--gx: 17vw; --gy: 72%; --gs: 190px; --gc: #ff4fd8; --k: -62"></span>
+        <span class="ghost" style="--gx: 25vw; --gy: 88%; --gs: 64px; --gc: rgba(255, 214, 102, .7); --k: -90"></span>
+        <span class="ghost ghost--hex" style="--gx: -26vw; --gy: 8%; --gs: 90px; --gc: #6a3bff; --k: 58"></span>
+        <span class="streak"></span>
+        <span class="burst" style="--bx: -11vw; --by: 20%; --bs: clamp(220px, 34vw, 520px); --k: 22"></span>
+      </div>
+
+      <div class="hero-copy">
+        <h1 class="hero-title" id="heroTitle">
+          <span class="sr-only">JACK</span>
+          <span class="hero-sub">慶應義塾大学 公認サークル</span>
+          <span class="hero-name"><span>ジャパンアニメ</span><span>カルチャー研究会</span></span>
+        </h1>
+        <p class="hero-lead">
+          <span>声優・アニメ業界の方々をお招きし、学園祭で記憶に残るイベントをつくる。</span>
+          <span>ジャパンアニメカルチャー研究会は、アニメ文化を中心に人と企画が集まる慶應義塾大学のサークルです。</span>
+        </p>
+        <div class="hero-actions">
+          <a class="gem gem--line" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-line"/></svg>LINE OpenChat
+          </a>
+          <a class="gem gem--ghost" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-x"/></svg>Follow on X
+          </a>
+          <a class="gem gem--ghost" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-instagram"/></svg>Follow on Instagram
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <a class="archive-jump" href="#activity">
+          Event Archive
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
+        </a>
+        <button class="pause" type="button" aria-pressed="false" aria-label="カードの回転を停止" title="回転を停止" hidden>
+          <svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
+          <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>
+        </button>
       </div>
     </section>
 
-    <section class="section activity" id="activity" aria-labelledby="activityTitle">
-      <div class="section-inner">
-        <div class="activity-head">
-          <div>
-            <h2 class="section-title" id="activityTitle">Event Archive</h2>
-          </div>
-          <p class="activity-note">これまでの学園祭イベントでは、第一線で活躍される声優の方々をお招きしてきました。</p>
+    <section class="archive" id="activity" aria-labelledby="activityTitle">
+      <svg class="cut" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,10 0,6 17,1 39,7 61,2 83,8 100,3 100,10" fill="#1b0309" fill-opacity=".95"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title" id="activityTitle"><svg aria-hidden="true"><use href="#glint"/></svg>Event Archive<svg aria-hidden="true"><use href="#glint"/></svg></h2>
+          <p class="sec-note">これまでの学園祭イベントでは、第一線で活躍される声優の方々をお招きしてきました。</p>
         </div>
 
-        <article class="archive-feature" id="event-2026" aria-labelledby="event2026Title">
-          <div class="archive-feature-media" aria-hidden="true">
-            <div class="archive-feature-track">
-              <div class="archive-feature-gallery">
-                <img src="Photo11.JPG" alt="" width="420" height="440" loading="lazy" decoding="async">
-                <img class="archive-whiteboard" src="Photo13.jpg" alt="" width="540" height="440" loading="lazy" decoding="async">
-              </div>
-              <div class="archive-feature-gallery">
-                <img src="Photo11.JPG" alt="" width="420" height="440" loading="lazy" decoding="async">
-                <img class="archive-whiteboard" src="Photo13.jpg" alt="" width="540" height="440" loading="lazy" decoding="async">
+        <article class="feature" id="event-2026" aria-labelledby="event2026Title">
+          <span class="feature-flare" aria-hidden="true"></span>
+          <div class="fan" aria-hidden="true">
+            <div class="card card--wide" style="--tx: 4.2em; --ty: -4.3em; --fan: 6deg">
+              <div class="card-face"><div class="card-art"><img src="Photo13.jpg" alt="" width="1477" height="1108" loading="lazy" decoding="async"></div></div>
+            </div>
+            <div class="card" style="--tx: 2.2em; --ty: 2.1em; --fan: 10deg">
+              <div class="card-face"><div class="card-art"><img src="Photo11.JPG" alt="" width="1200" height="1200" loading="lazy" decoding="async"></div></div>
+            </div>
+            <div class="card card--event" data-suit="heart" data-tilt style="--tx: -5.4em; --ty: .2em; --fan: -9deg">
+              <div class="card-face">
+                <span class="idx"><b>26</b><svg><use href="#heart"/></svg></span>
+                <p class="card-names"><span>蒼井翔太</span></p>
+                <span class="idx idx--flip"><b>26</b><svg><use href="#heart"/></svg></span>
               </div>
             </div>
           </div>
-          <div class="talk-fx" aria-hidden="true">
-            <span class="talk-orange-sweep"></span>
-          </div>
-          <div class="archive-feature-copy">
-            <time class="archive-feature-year" datetime="2026-09-19">2026<span class="event-date-month">.9.19</span></time>
+          <div class="feature-copy">
+            <time class="feature-date" datetime="2026-09-19">2026.9.19</time>
             <h3 id="event2026Title">蒼井翔太様</h3>
-            <div class="archive-feature-story">
+            <div class="feature-story">
               <p>2年ぶりに開催となったJACK主催のトークショーは<strong>過去最大規模</strong>で行われた。</p>
               <p>「研究会」と題して蒼井さんのこれまでの人生・ご経験を深掘らせていただいた。</p>
               <p>ご来場していただいた方々・サークル員含め、全ての方々の人生の糧となったことは間違い無いだろう。</p>
             </div>
-            <p class="archive-feature-thanks">
+            <p class="feature-thanks">
               <span>トークショー満員御礼</span>
               <strong><span>ありがとう</span><span>ございました！</span></strong>
             </p>
           </div>
         </article>
 
-        <div class="timeline">
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2024-09-21">2024<span class="event-date-month">.9.21</span></time>
-            <h3>置鮎龍太郎様・阪口大助様</h3>
-            <p>積み重ねてきた企画力が、さらに形になったイベントである。</p>
-            <p>置鮎龍太郎様・阪口大助様を迎え、声優文化の魅力を存分に感じられる時間を届け、多くの来場者から好評を得た。</p>
+        <div class="hand">
+          <article class="deal" style="--k: 0">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="diamond" data-tilt style="--fan: -3deg">
+                <div class="card-face">
+                  <span class="idx"><b>24</b><svg><use href="#diamond"/></svg></span>
+                  <p class="card-names"><span>置鮎龍太郎</span><span>阪口大助</span></p>
+                  <span class="idx idx--flip"><b>24</b><svg><use href="#diamond"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2024-09-21">2024.9.21</time>
+              <h3>置鮎龍太郎様・阪口大助様</h3>
+              <p class="lede">積み重ねてきた企画力が、さらに形になったイベントである。</p>
+              <p>置鮎龍太郎様・阪口大助様を迎え、声優文化の魅力を存分に感じられる時間を届け、多くの来場者から好評を得た。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2023-09-23">2023<span class="event-date-month">.9.23</span></time>
-            <h3>小野坂昌也様・小西克幸様</h3>
-            <p>JACKの挑戦が大きく広がった年である。</p>
-            <p>「小野坂昌也 ニューヤングTV」とのコラボイベントとして、小野坂昌也様・小西克幸様を迎え、会場だけでなくSNS上でも大きな反響を得た。</p>
+          <article class="deal" style="--k: 1">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="club" data-tilt style="--fan: 2deg">
+                <div class="card-face">
+                  <span class="idx"><b>23</b><svg><use href="#club"/></svg></span>
+                  <p class="card-names"><span>小野坂昌也</span><span>小西克幸</span></p>
+                  <span class="idx idx--flip"><b>23</b><svg><use href="#club"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2023-09-23">2023.9.23</time>
+              <h3>小野坂昌也様・小西克幸様</h3>
+              <p class="lede">JACKの挑戦が大きく広がった年である。</p>
+              <p>「小野坂昌也 ニューヤングTV」とのコラボイベントとして、小野坂昌也様・小西克幸様を迎え、会場だけでなくSNS上でも大きな反響を得た。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2022-09-17">2022<span class="event-date-month">.9.17</span></time>
-            <h3>安元洋貴様</h3>
-            <p>声優という表現文化の奥深さに触れる特別な一日である。</p>
-            <p>安元洋貴様を迎え、作品や演技の魅力を身近に感じられるイベントとして、多くの来場者に楽しんでいただいた。</p>
+          <article class="deal" style="--k: 2">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="heart" data-tilt style="--fan: -2deg">
+                <div class="card-face">
+                  <span class="idx"><b>22</b><svg><use href="#heart"/></svg></span>
+                  <p class="card-names"><span>安元洋貴</span></p>
+                  <span class="idx idx--flip"><b>22</b><svg><use href="#heart"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2022-09-17">2022.9.17</time>
+              <h3>安元洋貴様</h3>
+              <p class="lede">声優という表現文化の奥深さに触れる特別な一日である。</p>
+              <p>安元洋貴様を迎え、作品や演技の魅力を身近に感じられるイベントとして、多くの来場者に楽しんでいただいた。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2021-09-18">2021<span class="event-date-month">.9.18</span></time>
-            <h3>関智一様</h3>
-            <p>JACKの物語は、ここから始まった。</p>
-            <p>学園祭の舞台に関智一様を迎え、声優文化の魅力と熱量を来場者と共有する、活動の原点となる企画を実施した。</p>
+          <article class="deal" style="--k: 3">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="spade" data-tilt style="--fan: 3deg">
+                <div class="card-face">
+                  <span class="idx"><b>21</b><svg><use href="#spade"/></svg></span>
+                  <p class="card-names"><span>関智一</span></p>
+                  <span class="idx idx--flip"><b>21</b><svg><use href="#spade"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2021-09-18">2021.9.18</time>
+              <h3>関智一様</h3>
+              <p class="lede">JACKの物語は、ここから始まった。</p>
+              <p>学園祭の舞台に関智一様を迎え、声優文化の魅力と熱量を来場者と共有する、活動の原点となる企画を実施した。</p>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section join" id="join" aria-labelledby="joinTitle">
-      <div class="section-inner join-layout">
-        <div class="join-copy">
-          <h2 class="section-title" id="joinTitle">Welcome to JACK</h2>
-          <p>イベントづくりに関わりたい方、アニメカルチャーを一緒に盛り上げたい方は、OpenChat・X・Instagramから最新情報をご確認ください。</p>
-        </div>
-
-        <div class="join-cards">
-          <a class="contact-card line-card" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener" aria-label="LINE OpenChatを開く">
-            <div class="contact-icon line">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-            </div>
-            <h3><span>LINE</span>OpenChat</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <a class="contact-card x-card" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener" aria-label="JACKのXを開く">
-            <div class="contact-icon x">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </div>
-            <h3><span>Official</span>X</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <a class="contact-card instagram-card" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener" aria-label="JACKのInstagramを開く">
-            <span class="contact-badge">New!</span>
-            <div class="contact-icon instagram">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
-            </div>
-            <h3><span>Official</span>Instagram</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
+    <section class="join" id="join" aria-label="SNS・連絡先">
+      <svg class="cut" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,10 0,6 17,1 39,7 61,2 83,8 100,3 100,10" fill="#1b0309" fill-opacity=".975"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="join-flare" aria-hidden="true"></span>
+      <div class="invite-stack">
+        <span class="invite-back" style="--fan: -8deg" aria-hidden="true"></span>
+        <span class="invite-back" style="--fan: 6deg" aria-hidden="true"></span>
+        <div class="invite">
+          <span class="idx" aria-hidden="true"><b>J</b><svg><use href="#heart"/></svg></span>
+          <span class="idx idx--flip" aria-hidden="true"><b>J</b><svg><use href="#heart"/></svg></span>
+          <p class="invite-copy">イベントづくりに関わりたい方、アニメカルチャーを一緒に盛り上げたい方は、OpenChat・X・Instagramから最新情報をご確認ください。</p>
+          <div class="invite-links">
+            <a class="link-row" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener" aria-label="LINE OpenChatを開く">
+              <span class="link-icon line"><svg aria-hidden="true"><use href="#i-line"/></svg></span>
+              <span class="link-name"><span>LINE</span>OpenChat</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="link-row" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener" aria-label="JACKのXを開く">
+              <span class="link-icon"><svg aria-hidden="true"><use href="#i-x"/></svg></span>
+              <span class="link-name"><span>Official</span>X</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="link-row" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener" aria-label="JACKのInstagramを開く">
+              <span class="link-icon instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span>
+              <span class="link-name"><span>Official</span>Instagram</span>
+              <span class="link-badge">New!</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <a class="footer-logo" href="./"><span><img src="jack-logo-cutout.png" alt=""></span>JACK</a>
-      <p class="footer-copy">© 2026 慶應義塾大学 ジャパンアニメカルチャー研究会</p>
+    <div class="wrap footer-inner">
+      <a class="footer-logo" href="./"><img src="jack-logo-cutout.png" width="1254" height="1056" alt="" loading="lazy">JACK</a>
+      <p class="footer-copy">© 2027 慶應義塾大学 ジャパンアニメカルチャー研究会</p>
     </div>
   </footer>
 
-  <script type="module">
-    async function setupOrbit() {
-      const stage = document.getElementById("orbit-stage");
-      const mount = stage.querySelector(".orbit-scene");
-      const controls = document.querySelector(".orbit-controls");
-      const counter = controls.querySelector(".orbit-caption");
-      const pauseButton = controls.querySelector("[data-orbit-pause]");
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const photos = [...stage.querySelectorAll(".orbit-still img")];
-      const logo = document.querySelector(".hero-brand img");
-      const [three, css3d] = await Promise.all([
-        import("three"),
-        import("https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/renderers/CSS3DRenderer.js"),
-        Promise.allSettled([...photos, logo].map(image => image.decode())),
-      ]);
-      if (photos.some(image => !image.naturalWidth)) return;
+  <script>
+  (() => {
+    "use strict";
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-      const { PerspectiveCamera, Scene, Group } = three;
-      const { CSS3DRenderer, CSS3DObject } = css3d;
-      const camera = new PerspectiveCamera(44, 1, 1, 3000);
-      const scene = new Scene();
-      const tilt = new Group();
-      const sphere = new Group();
-      tilt.add(sphere);
-      scene.add(tilt);
-      tilt.rotation.set(.10, 0, -.065);
-      const renderer = new CSS3DRenderer({ element: mount });
-      const tau = Math.PI * 2;
-      const mainRing = [4, 1, 2, 0, 1, 4, 3, 2];
-      const step = tau / mainRing.length;
+    /* ── 宝石の面（背景） ─────────────────── */
+    (() => {
+      const canvas = document.querySelector(".facets");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-      // Tangent photo planes on three latitudes leave open gaps around the front panel.
-      function addRing(items, latitude, offset) {
-        const radius = 397 * Math.cos(latitude);
-        for (const [index, photo] of items.entries()) {
-          const yaw = index * tau / items.length + offset;
-          const panel = document.createElement("div");
-          const isLogo = photo === -1 && logo.naturalWidth;
-          const image = (isLogo ? logo : photos[photo === -1 ? 1 : photo]).cloneNode();
-          image.removeAttribute("id");
-          image.removeAttribute("fetchpriority");
-          image.draggable = false;
-          panel.className = isLogo ? "orbit-panel orbit-logo-panel" : "orbit-panel";
-          panel.append(image);
-          const tile = new CSS3DObject(panel);
-          tile.position.set(radius * Math.sin(yaw), 397 * Math.sin(latitude), radius * Math.cos(yaw));
-          tile.rotation.set(-latitude, yaw, (index % 2 ? -1 : 1) * .025, "YXZ");
-          if (latitude) tile.scale.setScalar(.87);
-          sphere.add(tile);
+      const stops = [[0, [14, 2, 8]], [.2, [58, 4, 16]], [.42, [134, 0, 15]], [.6, [198, 0, 26]], [.76, [238, 15, 51]], [.9, [255, 93, 120]], [1, [255, 222, 228]]];
+      const ramp = Array.from({ length: 256 }, (_, n) => {
+        const v = n / 255;
+        let k = 1;
+        while (k < stops.length - 1 && stops[k][0] < v) k++;
+        const [p0, c0] = stops[k - 1];
+        const [p1, c1] = stops[k];
+        const f = (v - p0) / (p1 - p0);
+        return "rgb(" + c0.map((c, m) => Math.round(c + (c1[m] - c) * f)).join(",") + ")";
+      });
+      const tone = v => ramp[clamp(Math.round(v * 255), 0, 255)];
+
+      let W = 0, H = 0, dpr = 1, tris = [], lines = [], shards = [];
+      let mx = .3, my = .25, queued = 0;
+
+      function build() {
+        let seed = 20210918;
+        const rand = () => {
+          seed = seed + 0x6d2b79f5 | 0;
+          let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+        W = canvas.clientWidth;
+        H = canvas.clientHeight;
+        dpr = Math.min(devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+
+        const cell = clamp(Math.max(W, H) / 6.2, 120, 260);
+        const cols = Math.ceil(W / cell) + 2;
+        const rows = Math.ceil(H / cell) + 2;
+        const pts = [];
+        for (let j = 0; j <= rows; j++) {
+          for (let i = 0; i <= cols; i++) {
+            pts.push([(i - 1 + (rand() - .5) * .88) * cell, (j - 1 + (rand() - .5) * .88) * cell]);
+          }
+        }
+        tris = [];
+        lines = [];
+        const add = (a, b, c) => {
+          const cx = (a[0] + b[0] + c[0]) / 3 / W;
+          const cy = (a[1] + b[1] + c[1]) / 3 / H;
+          const dir = rand() * Math.PI * 2;
+          const lean = .28 + rand() * .68;
+          tris.push({
+            a, b, c,
+            nx: Math.cos(dir) * lean,
+            ny: Math.sin(dir) * lean,
+            nz: Math.sqrt(1 - lean * lean),
+            base: .6 - .5 * Math.max(0, cx - .52) - .1 * cy + (rand() - .5) * .2,
+            prism: rand() < .075 ? rand() * Math.PI * 2 : null,
+          });
+          if (rand() < .3) lines.push([a, b, .05 + rand() * .3]);
+        };
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            const a = pts[j * (cols + 1) + i];
+            const b = pts[j * (cols + 1) + i + 1];
+            const c = pts[(j + 1) * (cols + 1) + i];
+            const d = pts[(j + 1) * (cols + 1) + i + 1];
+            if (rand() < .5) { add(a, b, c); add(b, d, c); } else { add(a, b, d); add(a, d, c); }
+          }
+        }
+
+        // 右奥から放射する針状の破片
+        shards = [];
+        const fx = W * .88, fy = H * .56, reach = Math.hypot(W, H);
+        for (let n = 0; n < 34; n++) {
+          const dir = Math.PI * (.62 + rand() * 1.05) + (rand() < .2 ? Math.PI : 0);
+          const half = (.004 + rand() * .02) * (rand() < .25 ? 2.4 : 1);
+          const near = 30 + rand() * 190;
+          const far = reach * (.16 + rand() * .62);
+          shards.push({
+            p: [
+              [fx + Math.cos(dir) * near, fy + Math.sin(dir) * near],
+              [fx + Math.cos(dir - half) * far, fy + Math.sin(dir - half) * far],
+              [fx + Math.cos(dir + half) * far, fy + Math.sin(dir + half) * far],
+            ],
+            kind: rand(),
+            alpha: .5 + rand() * .45,
+            phase: rand(),
+          });
         }
       }
 
-      addRing(mainRing, 0, 0);
-      addRing([0, -1, 2, 1, 3, 2], .63, .43);
-      addRing([1, 3, 4, 1, 0, 2], -.63, -.41);
+      function draw() {
+        queued = 0;
+        const scrollable = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        const sy = clamp(scrollY / scrollable, 0, 1);
+        const drift = reduce.matches ? 0 : performance.now() / 1000;
+        let lx = -.55 + mx * 1.1 + sy * .95 + Math.sin(drift * .23) * .22;
+        let ly = -.5 + my * .8 + sy * .3 + Math.cos(drift * .19) * .16;
+        let lz = .82;
+        const len = Math.hypot(lx, ly, lz);
+        lx /= len; ly /= len; lz /= len;
 
-      let angle = 0;
-      let target = 0;
-      let paused = motion.matches;
-      let visible = true;
-      let resumeAfter = 0;
-      let previousFrame = 0;
-      let frame = 0;
-      let drag = null;
-
-      function paint() {
-        sphere.rotation.y = angle;
-        renderer.render(scene, camera);
-        const index = ((Math.round(-angle / step) % mainRing.length) + mainRing.length) % mainRing.length;
-        const label = String(index + 1).padStart(2, "0") + " / " + String(mainRing.length).padStart(2, "0");
-        if (counter.textContent !== label) counter.textContent = label;
-      }
-
-      function resize() {
-        const { clientWidth: width, clientHeight: height } = stage;
-        if (!width || !height) return;
-        camera.aspect = width / height;
-        camera.position.z = Math.max(1200, 1000 / camera.aspect);
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-        paint();
-      }
-
-      function wake() {
-        if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
-      }
-
-      function tick(now) {
-        frame = 0;
-        const dt = Math.min((now - previousFrame) / 1000, .032);
-        previousFrame = now;
-        if (!visible || document.hidden) return;
-        if (!drag && !paused && now >= resumeAfter) target -= dt * .105;
-        angle = motion.matches || Math.abs(target - angle) < .0003
-          ? target
-          : angle + (target - angle) * (1 - Math.exp(-12 * dt));
-        paint();
-        if (!paused || Math.abs(target - angle) > .0003) wake();
-      }
-
-      function setPaused(value) {
-        paused = value;
-        pauseButton.setAttribute("aria-pressed", String(paused));
-        pauseButton.title = paused ? "自動回転を再開" : "自動回転を停止";
-        if (!paused) {
-          resumeAfter = 0;
-          wake();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineJoin = "round";
+        for (const t of tris) {
+          const d = t.nx * lx + t.ny * ly + t.nz * lz;
+          const spec = Math.pow(Math.max(0, d), 22);
+          const v = t.base + (d - .62) * .95 + spec * .55;
+          ctx.beginPath();
+          ctx.moveTo(t.a[0], t.a[1]);
+          ctx.lineTo(t.b[0], t.b[1]);
+          ctx.lineTo(t.c[0], t.c[1]);
+          ctx.closePath();
+          ctx.fillStyle = ctx.strokeStyle = tone(v);
+          ctx.lineWidth = .8;
+          ctx.fill();
+          ctx.stroke();
+          if (t.prism !== null) {
+            const g = ctx.createLinearGradient(t.a[0], t.a[1], t.c[0], t.c[1]);
+            g.addColorStop(0, "rgba(76,232,255,0)");
+            g.addColorStop(.3, "rgba(76,232,255,.9)");
+            g.addColorStop(.55, "rgba(255,79,216,.9)");
+            g.addColorStop(.8, "rgba(255,214,102,.85)");
+            g.addColorStop(1, "rgba(106,59,255,0)");
+            ctx.globalAlpha = clamp(.16 + spec * 1.6 + Math.max(0, d - .5) * .7, 0, .85);
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        for (const s of shards) {
+          const glow = .5 + .5 * Math.sin((s.phase + sy * 2 + mx * .6) * Math.PI * 2 + drift * .5);
+          ctx.beginPath();
+          ctx.moveTo(s.p[0][0], s.p[0][1]);
+          ctx.lineTo(s.p[1][0], s.p[1][1]);
+          ctx.lineTo(s.p[2][0], s.p[2][1]);
+          ctx.closePath();
+          if (s.kind < .5) {
+            ctx.fillStyle = "rgba(20,3,26," + s.alpha + ")";
+          } else if (s.kind < .82) {
+            ctx.fillStyle = "rgba(" + Math.round(190 + glow * 65) + ",0," + Math.round(26 + glow * 50) + "," + s.alpha * .9 + ")";
+          } else {
+            const g = ctx.createLinearGradient(s.p[0][0], s.p[0][1], s.p[1][0], s.p[1][1]);
+            g.addColorStop(0, "rgba(106,59,255,.0)");
+            g.addColorStop(.35, "rgba(106,59,255,.8)");
+            g.addColorStop(.6, "rgba(255,79,216,.85)");
+            g.addColorStop(.85, "rgba(76,232,255,.8)");
+            g.addColorStop(1, "rgba(255,214,102,0)");
+            ctx.globalAlpha = .45 + glow * .5;
+            ctx.fillStyle = g;
+          }
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.moveTo(s.p[0][0], s.p[0][1]);
+          ctx.lineTo(s.p[1][0], s.p[1][1]);
+          ctx.strokeStyle = "rgba(255,235,240," + (.1 + glow * .5) + ")";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+        for (const [a, b, alpha] of lines) {
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.strokeStyle = "rgba(255,240,244," + alpha + ")";
+          ctx.stroke();
         }
       }
 
-      controls.addEventListener("click", event => {
-        const button = event.target.closest("button");
-        if (!button) return;
-        if (button === pauseButton) {
-          setPaused(!paused);
-        } else {
-          target = (Math.round(target / step) - Number(button.dataset.orbitStep)) * step;
-          resumeAfter = performance.now() + 7000;
-          wake();
-        }
+      const request = () => { if (!queued) queued = requestAnimationFrame(draw); };
+      build();
+      draw();
+      addEventListener("scroll", request, { passive: true });
+      addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse") return;
+        mx = event.clientX / innerWidth;
+        my = event.clientY / innerHeight;
+        request();
+      }, { passive: true });
+      addEventListener("resize", () => {
+        if (Math.abs(canvas.clientWidth - W) < 2 && Math.abs(canvas.clientHeight - H) < 140) return;
+        build();
+        request();
       });
+      // 光をゆっくり揺らす（約20fps）
+      setInterval(() => { if (!reduce.matches && !document.hidden) request(); }, 50);
+    })();
 
-      stage.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        drag = { id: event.pointerId, x: event.clientX, angle: target };
-        stage.setPointerCapture(drag.id);
-        stage.classList.add("is-dragging");
-      });
-      stage.addEventListener("pointermove", event => {
-        if (drag?.id !== event.pointerId) return;
-        target = drag.angle + (event.clientX - drag.x) * Math.PI * 1.65 / stage.clientWidth;
-        wake();
-      });
-      function stopDrag(event) {
-        if (drag?.id !== event.pointerId) return;
-        drag = null;
-        stage.classList.remove("is-dragging");
-        target = Math.round(target / step) * step;
-        resumeAfter = performance.now() + 7000;
-        wake();
-      }
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        stage.addEventListener(type, stopDrag);
-      }
+    /* ── カードを組む ─────────────────────── */
+    const hero = document.querySelector(".hero");
+    const stage = document.getElementById("stage");
+    const ring = stage.querySelector(".ring");
+    const pauseButton = document.querySelector(".pause");
 
-      resize();
-      new ResizeObserver(resize).observe(stage);
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible && !paused) wake();
-      }).observe(stage);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !paused) wake();
-      });
-      motion.addEventListener("change", event => setPaused(event.matches));
-      stage.classList.add("is-3d");
-      controls.hidden = false;
-      setPaused(paused);
+    const index = (rank, suit, flip) =>
+      '<span class="idx' + (flip ? " idx--flip" : "") + '"><b>' + rank + '</b><svg><use href="#' + suit + '"/></svg></span>';
+    const courtCard = suit =>
+      '<div class="card" data-suit="' + suit + '"><div class="card-face">' + index("J", suit) +
+      '<div class="court"><b>J</b></div>' + index("J", suit, true) + "</div></div>";
+    const photoCard = photo =>
+      '<div class="card"><div class="card-face"><div class="card-photo" style="background-image:url(' + photo.src +
+      ");background-size:" + photo.size + ";background-position:" + photo.at + '"></div></div></div>';
+
+    // 写真は上下の余白を除いた範囲を切り出して使う
+    const photos = [
+      { src: "Photo01.JPG", size: "auto 310%", at: "46% 50.15%" },
+      { src: "Photo03.JPG", size: "auto 134%", at: "50% 50%" },
+      { src: "Photo02.JPG", size: "auto 297%", at: "40% 49.9%" },
+      { src: "Photo04.JPG", size: "cover", at: "50% 50%" },
+    ];
+    const suits = ["spade", "heart", "club", "diamond"];
+    const eventCards = [...document.querySelectorAll(".archive .card--event")].map(card => {
+      const copy = card.cloneNode(true);
+      copy.removeAttribute("data-tilt");
+      copy.removeAttribute("style");
+      return copy.outerHTML;
+    });
+    const deck = [];
+    for (let n = 0; n < 4; n++) {
+      deck.push(courtCard(suits[n]), photoCard(photos[n]));
+      if (eventCards[n]) deck.push(eventCards[n]);
+    }
+    deck.push(...eventCards.slice(4));
+    ring.innerHTML = deck.map((card, n) => '<div class="slot" style="--i:' + n + '">' + card + "</div>").join("");
+    ring.style.setProperty("--n", deck.length);
+    const slots = [...ring.children];
+    const step = 360 / slots.length;
+
+    // 手前と奥をゆっくり舞うカード
+    const loose = [
+      { x: "4%", y: "14%", u: "clamp(9px, 1.45vw, 21px)", blur: "5px", d: "19s", delay: "-4s", axis: [1, .6, .2], o: .9, card: courtCard("heart") },
+      { x: "88%", y: "6%", u: "clamp(6px, .8vw, 12px)", blur: "1.5px", d: "15s", delay: "-9s", axis: [.3, 1, .5], o: .85, card: courtCard("spade") },
+      { x: "83%", y: "38%", u: "clamp(10px, 1.5vw, 22px)", blur: "6px", d: "23s", delay: "-2s", axis: [.7, -1, .3], o: .85, card: courtCard("diamond") },
+      { x: "13%", y: "66%", u: "clamp(5px, .7vw, 10px)", blur: "1px", d: "17s", delay: "-12s", axis: [-.4, 1, .8], o: .8, card: courtCard("club") },
+    ];
+    stage.querySelector(".scene").insertAdjacentHTML("beforebegin", loose.map(item =>
+      '<div class="loose" style="--x:' + item.x + ";--y:" + item.y + ";--u2:" + item.u + ";--blur:" + item.blur + ";--d:" + item.d +
+      ";--delay:" + item.delay + ";--ax:" + item.axis[0] + ";--ay:" + item.axis[1] + ";--az:" + item.axis[2] + ";--o:" + item.o +
+      '"><div class="loose-p">' + item.card + "</div></div>").join(""));
+
+    // きらめき
+    const glints = [[12, 30, 26], [24, 12, 16], [31, 78, 20], [39, 20, 30], [58, 9, 18], [66, 30, 34], [73, 74, 22], [84, 26, 18], [91, 52, 28], [49, 86, 16], [7, 58, 18], [62, 60, 14]];
+    stage.insertAdjacentHTML("beforeend", glints.map(([x, y, s], n) =>
+      '<svg class="spark" style="--x:' + x + "%;--y:" + y + "%;--s:" + s + "px;--d:" + (2.6 + (n * 7 % 5) * .55) + "s;--delay:" + (-n * .73) + 's"><use href="#glint"/></svg>').join(""));
+
+    /* ── リングの回転 ─────────────────────── */
+    const BASE = -8;               // 自動回転の速さ（度/秒）
+    let angle = 0;
+    let speed = BASE;
+    let heading = Math.sign(BASE);   // 投げた向きにそのまま回り続ける
+    let grow = reduce.matches ? 1 : 0;
+    let paused = reduce.matches;
+    let onScreen = true;
+    let drag = null;
+    let frame = 0;
+    let before = performance.now();
+    let px = 0, py = 0, tx = 0, ty = 0;
+
+    function paint() {
+      const eased = 1 - Math.pow(1 - grow, 4);
+      const spin = angle - (1 - eased) * 250;
+      ring.style.transform = "rotateY(" + spin.toFixed(2) + "deg)";
+      ring.style.setProperty("--grow", (.12 + eased * .88).toFixed(4));
+      for (let n = 0; n < slots.length; n++) {
+        const depth = Math.cos((spin + n * step) * Math.PI / 180);
+        slots[n].style.setProperty("--shade", ((1 - depth) * .31).toFixed(3));
+      }
+      stage.style.setProperty("--px", px.toFixed(3));
+      stage.style.setProperty("--py", py.toFixed(3));
     }
 
-    setupOrbit().catch(() => {
-      // Keep the static photo layout usable if the renderer cannot load.
+    function tick(now) {
+      frame = 0;
+      const dt = Math.min((now - before) / 1000, .05);
+      before = now;
+      if (grow < 1) grow = Math.min(1, grow + dt / 2.1);
+      if (!drag) {
+        const goal = paused ? 0 : Math.abs(BASE) * heading;
+        speed += (goal - speed) * (1 - Math.exp(-(paused ? 10 : 2.2) * dt));
+        angle += speed * dt;
+      }
+      px += (tx - px) * (1 - Math.exp(-5 * dt));
+      py += (ty - py) * (1 - Math.exp(-5 * dt));
+      paint();
+      const settling = Math.abs(speed) > .05 || grow < 1 || Math.abs(tx - px) + Math.abs(ty - py) > .002;
+      if (onScreen && !document.hidden && (!paused || settling || drag)) wake();
+    }
+    function wake() {
+      if (!frame) { before = performance.now(); frame = requestAnimationFrame(tick); }
+    }
+
+    function setPaused(value) {
+      paused = value;
+      hero.classList.toggle("is-paused", paused);
+      pauseButton.setAttribute("aria-pressed", String(paused));
+      pauseButton.setAttribute("aria-label", paused ? "カードの回転を再開" : "カードの回転を停止");
+      pauseButton.title = paused ? "回転を再開" : "回転を停止";
+      wake();
+    }
+    pauseButton.addEventListener("click", () => setPaused(!paused));
+    pauseButton.hidden = false;
+
+    stage.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, angle, last: event.clientX, time: performance.now(), speed: 0 };
+      stage.setPointerCapture(drag.id);
+      stage.classList.add("is-dragging");
+      wake();
     });
+    stage.addEventListener("pointermove", event => {
+      if (drag?.id !== event.pointerId) return;
+      const perPixel = 150 / Math.max(320, stage.clientWidth);
+      const now = performance.now();
+      angle = drag.angle + (event.clientX - drag.x) * perPixel;
+      drag.speed = (event.clientX - drag.last) * perPixel / Math.max(.008, (now - drag.time) / 1000);
+      drag.last = event.clientX;
+      drag.time = now;
+    });
+    function release(event) {
+      if (drag?.id !== event.pointerId) return;
+      speed = clamp(drag.speed, -260, 260);
+      if (Math.abs(speed) > 14) heading = Math.sign(speed);
+      drag = null;
+      stage.classList.remove("is-dragging");
+      wake();
+    }
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) stage.addEventListener(type, release);
+
+    hero.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse") return;
+      const box = hero.getBoundingClientRect();
+      tx = (event.clientX - box.left) / box.width * 2 - 1;
+      ty = (event.clientY - box.top) / box.height * 2 - 1;
+      wake();
+    }, { passive: true });
+
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      hero.classList.toggle("is-away", !onScreen);
+      if (onScreen) wake();
+    }).observe(hero);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    reduce.addEventListener("change", event => { if (event.matches) { grow = 1; setPaused(true); } });
+
+    ring.classList.add("is-driven");
+    setPaused(paused);
+    paint();
+
+    /* ── 手札：めくって配る・傾けて光らせる ── */
+    const deals = [...document.querySelectorAll(".deal")];
+    if (!reduce.matches && "IntersectionObserver" in window) {
+      const dealer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("is-facedown");
+          dealer.unobserve(entry.target);
+        }
+      }, { rootMargin: "0px 0px -12% 0px", threshold: .2 });
+      for (const deal of deals) {
+        if (deal.getBoundingClientRect().top < innerHeight * .9) continue;
+        deal.classList.add("is-facedown");
+        dealer.observe(deal);
+      }
+    }
+
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      for (const card of document.querySelectorAll("[data-tilt]")) {
+        card.addEventListener("pointermove", event => {
+          if (reduce.matches || card.closest(".is-facedown")) return;
+          const box = card.getBoundingClientRect();
+          const x = clamp((event.clientX - box.left) / box.width, 0, 1);
+          const y = clamp((event.clientY - box.top) / box.height, 0, 1);
+          card.classList.add("is-tilting");
+          card.style.setProperty("--ry", ((x - .5) * 22).toFixed(2) + "deg");
+          card.style.setProperty("--rx", ((.5 - y) * 16).toFixed(2) + "deg");
+          card.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+          card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+        });
+        card.addEventListener("pointerleave", () => {
+          card.classList.remove("is-tilting");
+          card.style.removeProperty("--rx");
+          card.style.removeProperty("--ry");
+        });
+      }
+    }
+  })();
   </script>
 </body>
 </html>
