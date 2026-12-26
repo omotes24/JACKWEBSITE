@@ -4,318 +4,612 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="慶應義塾大学 ジャパンアニメカルチャー研究会（JACK）の公式サイト。2026年の蒼井翔太研究会をはじめ、これまでの活動を掲載しています。トークショー満員御礼、ご来場ありがとうございました！">
+  <meta name="theme-color" content="#b00018">
   <title>JACK | 慶應義塾大学 ジャパンアニメカルチャー研究会</title>
   <link rel="icon" href="jack-logo-cutout.png">
   <link rel="preload" as="image" href="jack-logo-cutout.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.min.js"}}
-  </script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.core.min.js">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/shippori-mincho-b1@5.3.0/800.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bodoni-moda@5.3.0/opsz.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bodoni-moda@5.3.0/opsz-italic.min.css">
   <style>
     :root {
-      --paper: #f3f4f1;
-      --ink: #171917;
-      --quiet: #565b56;
-      --line: #cacfc8;
-      --violet: #6d20d9;
-      --violet-tint: #d8beff;
-      --violet-on-dark: #cda8ff;
-      --dark: #151817;
-      --dark-line: #3d423e;
-      --light: #f5f5ef;
-      --muted-light: #bdc4bd;
-      --gutter: clamp(18px, 4.7%, 84px);
-      --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-      --display: "Arial Black", Arial, "Helvetica Neue", sans-serif;
-      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+      --ruby: #c8001a;
+      --garnet: #1b0309;
+      --gold: #f0cf86;
+      --ice: #fff6f2;
+      --ink: #2a060d;
+      --navy: #14245e;
+      --violet: #8a45f5;
+      --lime: #b4f53c;
+      --plum: #24093f;
+      --gutter: clamp(18px, 4.7vw, 84px);
+      --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, serif;
+      --didone: "Bodoni Moda Variable", "Bodoni 72", Didot, "Hiragino Mincho ProN", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1rem/1.75 var(--sans); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      position: relative;
+      margin: 0;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background: #7a0014 radial-gradient(120% 90% at 28% 18%, #e4002a, #a00018 46%, #35040f 100%) fixed;
+      color: var(--ice);
+      font: 500 1rem/1.85 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
     img, svg { display: block; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; }
-    :focus-visible { outline: 2px solid #456bde; outline-offset: 5px; }
+    :focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
     [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-    .hero { background: var(--paper); overflow: clip; }
-    .hero-inner {
-      max-width: 1720px;
-      min-height: max(658px, min(88svh, 980px));
-      margin: 0 auto;
-      padding-inline: var(--gutter);
-      display: grid;
-      grid-template-columns: minmax(325px, 0.79fr) minmax(0, 1.42fr);
-      grid-template-rows: 76px minmax(30px, 1fr) auto auto minmax(28px, 1fr) 72px;
-      column-gap: 24px;
-    }
+    /* 3D の舞台：ページと同じ座標で動く 1 枚の canvas（中身は下のスクリプトの world3d） */
+    .gl { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; opacity: 0; pointer-events: none; transition: opacity .9s; }
+    .is-3d .gl { opacity: 1; }
 
-    .hero-identity, .hero-bottom { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
-    .hero-identity { grid-row: 1; border-bottom: 1px solid var(--line); }
-    .hero-brand { display: flex; align-items: center; gap: 10px; font: 900 1em/1 var(--display); }
-    .hero-brand img { width: 46px; height: 40px; object-fit: contain; }
-    .hero-meta, .eyebrow, .orbit-caption {
-      color: var(--quiet);
-      font: 600 1em/1.55 var(--mono);
-      text-transform: uppercase;
-    }
-    .hero-meta { display: flex; gap: 20px; align-items: center; }
-    .hero-meta span + span { border-left: 1px solid var(--line); padding-left: 20px; }
-    .hero-copy { grid-column: 1; grid-row: 3; min-width: 0; }
-    .eyebrow { margin: 0 0 16px; display: flex; align-items: center; gap: 8px; font-family: var(--sans); }
-    .eyebrow::before { content: ""; width: 9px; height: 9px; background: var(--violet); }
-    .hero-title {
-      margin: 0;
-      font: 900 5.25rem/.89 var(--display);
-      text-transform: uppercase;
-    }
-    .hero-highlight { background: linear-gradient(transparent 65%, var(--violet-tint) 65% 87%, transparent 87%); }
-    .hero-info { grid-column: 1; grid-row: 4; padding-top: 26px; min-width: 0; }
-    .hero-lead { max-width: 35em; margin: 0; color: var(--quiet); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 5px 19px; margin-top: 16px; }
-    .btn { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; font-weight: 750; }
-    .btn svg { width: 13px; height: 13px; }
-    .btn-line svg { color: #007e33; }
-    .btn-instagram svg { color: #973e69; }
-    .btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+    /* 宝石の面（3D が使えないときの背景） */
+    .facets { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; }
 
-    .orbit-stage {
+    /* ── トランプ ─────────────────────────── */
+    .card {
       position: relative;
-      grid-column: 2;
-      grid-row: 2 / 6;
-      margin-inline: -20px calc(-1 * var(--gutter));
-      min-width: 0;
-      overflow: hidden;
+      flex: none;
+      width: 10em;
+      height: 14em;
+      transform-style: preserve-3d;
+      transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--fan, 0deg)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     }
-    .orbit-stage.is-3d { cursor: grab; touch-action: pan-y pinch-zoom; }
-    .orbit-stage.is-dragging { cursor: grabbing; }
-    .orbit-stage::before, .orbit-stage::after {
+    .card::before, .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: .6em;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .card { --back-a: #e6002c; --back-b: #8a0019; --lattice: rgba(255, 222, 228, .24); --tint: 22, 2, 8; }
+    .card::before {
+      content: "";
+      transform: rotateY(180deg);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 .46em, var(--lattice) .46em .54em),
+        repeating-linear-gradient(-45deg, transparent 0 .46em, var(--lattice) .46em .54em),
+        linear-gradient(155deg, var(--back-a), var(--back-b));
+      box-shadow:
+        inset 0 0 0 100em rgba(var(--tint), var(--shade, 0)),
+        inset 0 0 0 .42em var(--ice),
+        inset 0 0 0 .5em var(--trim, var(--gold)),
+        0 .5em 1.6em rgba(20, 0, 6, .4);
+    }
+    .card-face {
+      overflow: hidden;
+      background: var(--ice);
+      color: var(--pip, var(--ink));
+      box-shadow: 0 .5em 1.6em rgba(20, 0, 6, .42);
+    }
+    .card-face::after {
       content: "";
       position: absolute;
+      inset: 0;
+      background: #160208;
+      opacity: var(--shade, 0);
       pointer-events: none;
-      opacity: .45;
-      background: var(--line);
     }
-    .orbit-stage::before { left: 3%; right: 5%; top: 50%; height: 1px; }
-    .orbit-stage::after { top: 5%; bottom: 5%; left: 50%; width: 1px; }
-    .orbit-scene, .orbit-still { position: absolute; inset: 0; z-index: 1; }
-    .orbit-scene { pointer-events: none; }
-    .orbit-panel, .orbit-still img {
-      overflow: hidden;
-      border: 1px solid #ffffff65;
-      border-radius: 8px;
-      background: #d8dcd7;
-      box-shadow: 0 10px 24px #17191722;
+    .card[data-suit="heart"], .card[data-suit="diamond"] { --pip: var(--ruby); }
+    .card[data-suit="spade"], .card[data-suit="club"] { --pip: var(--navy); }
+    /* 裏面はルビーとサファイアの2色：スペードとクラブ、回る輪の1枚おきがサファイア */
+    .card[data-suit="spade"], .card[data-suit="club"], .ring .slot:nth-child(3n+2) .card, .invite-back--blue {
+      --back-a: #3a66f5;
+      --back-b: #0b1a66;
+      --lattice: rgba(214, 228, 255, .26);
+      --tint: 3, 6, 28;
     }
-    .orbit-panel { width: 286px; height: 199px; }
-    .orbit-logo-panel { background: var(--violet-tint); padding: 20px 30px; }
-    .orbit-panel img, .orbit-still img { object-fit: cover; object-position: center var(--crop, 51%); user-select: none; }
-    .orbit-panel img { width: 100%; height: 100%; }
-    .orbit-logo-panel img { object-fit: contain; }
-    .orbit-panel img:is([src="Photo01.JPG"], [src="Photo02.JPG"]) { transform: scale(1.28); }
-    .orbit-still img { position: absolute; aspect-ratio: 1.44; height: auto; }
-    .orbit-still img:nth-child(1) { top: 9%; left: 27%; width: 26%; transform: rotate(-12deg); }
-    .orbit-still img:nth-child(2) { top: 17%; right: 14%; width: 26%; transform: rotate(15deg); }
-    .orbit-still img:nth-child(3) { top: 51%; left: 13%; width: 28%; transform: rotate(12deg); }
-    .orbit-still img:nth-child(4) { right: 14%; bottom: 10%; width: 30%; transform: rotate(-9deg); }
-    .orbit-still img:nth-child(5) { top: 48%; left: 50%; width: 43%; transform: translate(-50%,-50%) rotate(-3deg); }
-    .orbit-stage.is-3d .orbit-still { visibility: hidden; }
-    .hero-bottom { grid-row: 6; border-top: 1px solid var(--line); gap: 12px; }
-    .archive-jump { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; font-weight: 800; }
-    .archive-jump svg { width: 16px; height: 16px; transition: transform .2s; }
-    .archive-jump:hover svg { transform: translateY(3px); }
-    .orbit-controls { display: flex; align-items: center; gap: 7px; }
-    .orbit-caption { margin-right: 10px; }
-    .orbit-controls button {
-      width: 42px;
-      height: 42px;
+    .ring .slot:nth-child(3n+1) .card { --back-a: #e6002c; --back-b: #8a0019; --lattice: rgba(255, 222, 228, .24); --tint: 22, 2, 8; }
+    /* 3枚に1枚は紫の裏に黄緑の縁 */
+    .ring .slot:nth-child(3n) .card, .invite-back--violet { --back-a: #9a4cff; --back-b: #2b0b66; --lattice: rgba(232, 214, 255, .26); --tint: 14, 4, 32; --trim: var(--lime); }
+    .idx {
+      position: absolute;
+      left: .34em;
+      top: .32em;
+      display: grid;
+      justify-items: center;
+      row-gap: .08em;
+      font: 700 1.85em/.95 var(--didone);
+      font-variant-numeric: lining-nums;
+      letter-spacing: -.02em;
+    }
+    .idx b { font-weight: inherit; }
+    .idx svg { width: .56em; height: .56em; fill: currentColor; }
+    .idx--flip { left: auto; top: auto; right: .34em; bottom: .32em; rotate: 180deg; }
+    .court {
+      position: absolute;
+      inset: 1.5em 2.3em;
       display: grid;
       place-items: center;
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      transition: background .2s, border-color .2s;
-    }
-    .orbit-controls button:hover { background: var(--violet); border-color: var(--violet); color: #fff; }
-    .orbit-controls button svg { width: 17px; height: 17px; }
-    .orbit-controls [aria-pressed="true"] .pause-icon, .orbit-controls [aria-pressed="false"] .play-icon { display: none; }
-
-    .section-inner, .footer-inner { width: min(1300px, 100%); margin-inline: auto; padding-inline: var(--gutter); }
-    .section-title {
-      margin: 0;
-      font: 900 1em/1.3 var(--display);
-      text-transform: uppercase;
-    }
-    .activity { background: var(--dark); color: var(--light); padding-block: 74px 98px; }
-    .activity-head { display: flex; align-items: baseline; justify-content: space-between; gap: 32px; margin-bottom: 38px; }
-    .activity .section-title { color: var(--violet-on-dark); }
-    .activity-note { max-width: 25em; margin: 0; color: var(--muted-light); }
-    .archive-feature {
-      position: relative;
-      isolation: isolate;
       overflow: hidden;
+      border: .07em solid currentColor;
+      border-radius: .2em;
+      background: linear-gradient(to bottom right, transparent 49.6%, currentColor 49.6% 50.4%, transparent 50.4%);
+    }
+    .court b { font: 900 8.4em/1 var(--didone); letter-spacing: -.04em; translate: -.03em -.02em; text-shadow: .03em .03em 0 var(--ice), -.03em -.03em 0 var(--ice); }
+    .card-photo { position: absolute; inset: .48em; border-radius: .26em; background: #3a0a12 center / cover no-repeat; }
+    .card-names {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      margin: 0;
+      translate: -50% -50%;
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+      font: 800 1.7em/1.3 var(--mincho);
+      letter-spacing: .1em;
+      color: var(--pip, var(--ruby));
+    }
+    .card-names span { display: block; }
+    .card-names span + span { padding-top: 1.15em; }
+    .card-art { position: absolute; inset: .5em; }
+    .card-art img { width: 100%; height: 100%; object-fit: contain; }
+    .card--wide { width: 14em; height: 10em; }
+    .card--wide .card-art img { object-fit: cover; border-radius: .26em; }
+
+    [data-tilt] { transition: transform .9s cubic-bezier(.2, .75, .2, 1); }
+    [data-tilt].is-tilting { transition-duration: .1s; transition-delay: 0s; }
+    [data-tilt] .card-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .9), transparent 44%),
+        linear-gradient(115deg, transparent 22%, rgba(76, 232, 255, .45) 38%, rgba(150, 80, 255, .42) 50%, rgba(180, 245, 60, .42) 62%, transparent 78%) var(--gx, 50%) var(--gy, 50%) / 240% 240%;
+      mix-blend-mode: hard-light;
+      transition: opacity .35s;
+    }
+    [data-tilt].is-tilting .card-face::before { opacity: .55; }
+
+    /* ── ヒーロー ─────────────────────────── */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      overflow: clip;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(95% 72% at 50% 38%, transparent 34%, rgba(27, 3, 9, .5) 100%);
+    }
+    .bar {
+      position: relative;
+      z-index: 3;
       display: flex;
       align-items: center;
-      min-height: 516px;
-      padding: 40px;
-      margin-bottom: 46px;
-      background: #1a1e25;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px var(--gutter);
     }
-    .archive-feature-media { position: absolute; inset: 0 0 0 32%; overflow: hidden; }
-    .archive-feature-media::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #1a1e25, #1a1e2575 47%, #1a1e250d), linear-gradient(0deg, #1a1e25, transparent 42%, transparent 80%, #1a1e2566);
+    .brand { font: italic 900 1rem/1 var(--didone); letter-spacing: .04em; }
+    .bar, .archive-jump { text-shadow: 0 1px 2px rgba(27, 3, 9, .95), 0 0 12px rgba(27, 3, 9, .9); }
+    .bar-meta { display: flex; gap: 18px; margin: 0; font: italic 600 1rem/1.3 var(--didone); }
+    .bar-meta span + span { border-left: 1px solid rgba(255, 246, 242, .5); padding-left: 18px; }
+
+    .stage {
+      position: relative;
+      min-height: clamp(280px, 50svh, 620px);
+      cursor: grab;
+      touch-action: pan-y pinch-zoom;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    .archive-feature-track { display: flex; width: max-content; height: 100%; animation: archive-pan 32s linear infinite; }
-    .archive-feature-gallery { display: flex; align-items: center; gap: 24px; padding-right: 24px; }
-    .archive-feature-gallery img { width: 390px; height: 390px; object-fit: contain; }
-    .archive-feature-gallery .archive-whiteboard { width: 510px; }
-    @keyframes archive-pan { to { transform: translateX(-50%); } }
-    .talk-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .talk-fx::before, .talk-fx::after, .talk-orange-sweep {
-      content: "";
+    .stage.is-dragging { cursor: grabbing; }
+    .beam {
       position: absolute;
-      inset: -30% 0;
+      left: var(--x);
+      top: 50%;
+      width: 44vmax;
+      height: 170vmax;
+      translate: -50% -50%;
+      rotate: var(--rot);
+      background: linear-gradient(90deg, transparent, rgba(150, 80, 255, .5) 26%, rgba(180, 245, 60, .45) 42%, rgba(76, 232, 255, .55) 58%, rgba(106, 59, 255, .5) 76%, transparent);
+      -webkit-mask-image: linear-gradient(transparent 8%, #000 38%, #000 62%, transparent 92%);
+      mask-image: linear-gradient(transparent 8%, #000 38%, #000 62%, transparent 92%);
       mix-blend-mode: screen;
-      animation: light-sweep 9s ease-in-out infinite alternate;
+      opacity: .55;
+      pointer-events: none;
+      animation: beam-drift 15s ease-in-out infinite alternate;
     }
-    .talk-fx::before { background: linear-gradient(111deg, transparent 30%, #d42b4090 48%, transparent 65%); animation-delay: -3s; }
-    .talk-fx::after { background: linear-gradient(70deg, transparent 31%, #256bffae 49%, transparent 66%); animation-delay: -6s; animation-direction: alternate-reverse; }
-    .talk-orange-sweep { background: linear-gradient(119deg, transparent 38%, #f67c383d 51%, transparent 64%); animation-delay: -4s; }
-    @keyframes light-sweep {
-      from { transform: translateX(-48%); opacity: .35; }
-      to { transform: translateX(44%); opacity: .75; }
+    .beam--b { animation-delay: -7s; animation-direction: alternate-reverse; opacity: .42; }
+    @keyframes beam-drift {
+      from { transform: translateX(-9vmax); }
+      to { transform: translateX(9vmax); }
     }
-    .archive-feature-copy { position: relative; width: min(55%, 36rem); }
-    .archive-feature::after {
-      content: "";
+
+    .scene { position: absolute; inset: 0; container-type: size; perspective: 1900px; perspective-origin: 50% 36%; pointer-events: none; }
+    .world {
+      --ew: min(48cqw, 80cqh);
+      --r: min(40cqw, 75cqh);
+      --u: min(1.9cqw, 2cqh);
+      --logo-y: 36cqh;
+      --ring-y: 68cqh;
+      --tilt: 8.5deg;
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, transparent 14%, #1a1e2599 49%, transparent 69%);
+      transform-style: preserve-3d;
+    }
+    /* 枠を基準にした単位が使えない古いブラウザでは，画面を基準にする */
+    @supports not (width: 1cqw) {
+      .world { --ew: min(48vw, 40svh); --r: min(40vw, 37.5svh); --u: min(1.9vw, 1svh); --logo-y: 36%; --ring-y: 68%; }
+    }
+    .emblem {
+      position: absolute;
+      left: 50%;
+      top: var(--logo-y);
+      width: var(--ew);
+      height: auto;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 18px 34px rgba(27, 3, 9, .6));
+      animation: emblem-in 1.5s cubic-bezier(.16, .9, .25, 1) both;
+    }
+    @keyframes emblem-in {
+      from { transform: translate(-50%, -50%) scale(.72); opacity: 0; filter: drop-shadow(0 18px 34px rgba(27, 3, 9, .6)) brightness(3); }
+    }
+    .orbit { position: absolute; left: 50%; top: var(--ring-y); width: 0; height: 0; transform-style: preserve-3d; transform: rotateZ(-4deg) rotateX(calc(var(--tilt) * -1)); }
+    .gauge { position: absolute; visibility: hidden; width: var(--r); height: var(--u); rotate: var(--tilt); }
+    .ring { position: absolute; transform-style: preserve-3d; animation: ring-spin 46s linear infinite; }
+    .ring.is-driven { animation: none; }
+    @keyframes ring-spin { to { transform: rotateY(-360deg); } }
+    .slot {
+      position: absolute;
+      left: calc(var(--u) * -5);
+      top: calc(var(--u) * -7);
+      font-size: var(--u);
+      transform-style: preserve-3d;
+      transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(calc(var(--r) * var(--grow, 1)));
+    }
+
+    .streak {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      width: min(180vw, 2600px);
+      height: 3px;
+      translate: -50% -50%;
+      background: linear-gradient(90deg, transparent, rgba(255, 200, 210, .0) 12%, #fff 50%, rgba(255, 200, 210, 0) 88%, transparent);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      animation: streak-breathe 6.5s ease-in-out infinite;
+    }
+    .streak::before, .streak::after { content: ""; position: absolute; }
+    .streak::before { inset: -46px 18%; background: radial-gradient(closest-side, rgba(70, 140, 255, .58), transparent); }
+    .streak::after { inset: 9px 8% -11px; background: linear-gradient(90deg, transparent, rgba(90, 170, 255, .85) 34%, rgba(140, 110, 255, .65) 66%, transparent); }
+    @keyframes streak-breathe {
+      0%, 100% { transform: scaleX(.72); opacity: .55; }
+      50% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .burst {
+      position: absolute;
+      left: calc(50% + var(--bx) + var(--px, 0) * var(--k, 0) * 1px);
+      top: calc(var(--by) + var(--py, 0) * var(--k, 0) * .6px);
+      width: var(--bs);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      background: radial-gradient(closest-side, #fff 0, rgba(255, 255, 255, .92) 3%, rgba(190, 216, 255, .62) 9%, rgba(70, 120, 255, .24) 30%, transparent 64%);
+      mix-blend-mode: screen;
       pointer-events: none;
     }
-    .archive-feature-copy { z-index: 1; }
-    .archive-feature h3 { margin: 8px 0 18px; font-size: inherit; line-height: 1.25; }
-    .archive-feature-year, .timeline-year { color: var(--violet-on-dark); font: 900 1em/1.45 var(--display); white-space: nowrap; }
-    .archive-feature-story, .timeline-item p { color: var(--muted-light); }
-    .archive-feature-story { color: #e5e7e4; }
-    .archive-feature-story p, .timeline-item p { margin: 0; }
-    .archive-feature-story p + p, .timeline-item p + p { margin-top: 8px; }
-    .archive-feature-story strong { color: var(--light); }
-    .archive-feature-thanks { margin: 20px 0 0; }
-    .archive-feature-thanks strong { display: block; color: var(--violet-on-dark); }
-    .archive-feature-thanks strong span { display: inline-block; }
-    .timeline { border-top: 1px solid var(--dark-line); }
-    .timeline-item {
-      display: grid;
-      grid-template-columns: 164px minmax(0, 1fr);
-      gap: 5px 24px;
-      padding: 27px 0;
-      border-bottom: 1px solid var(--dark-line);
+    .burst::before, .burst::after { content: ""; position: absolute; inset: 0; }
+    .burst::before {
+      background: repeating-conic-gradient(from 8deg, transparent 0 13deg, rgba(255, 255, 255, .34) 14.2deg, transparent 15.4deg 30deg);
+      -webkit-mask-image: radial-gradient(closest-side, #000 6%, transparent 78%);
+      mask-image: radial-gradient(closest-side, #000 6%, transparent 78%);
+      animation: burst-turn 48s linear infinite;
     }
-    .timeline-year { grid-row: 1 / span 3; }
-    .timeline-item h3 { margin: 0 0 4px; font-size: inherit; line-height: 1.45; }
-    .timeline-item p { grid-column: 2; }
-    .timeline-item p + p { margin-top: 0; }
+    .burst::after {
+      inset: -40% -90%;
+      background:
+        linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% 2px no-repeat,
+        linear-gradient(transparent 22%, rgba(255, 255, 255, .9) 50%, transparent 78%) center / 2px 100% no-repeat;
+    }
+    @keyframes burst-turn { to { rotate: 1turn; } }
 
-    .join { padding-block: 74px 84px; }
-    .join-layout { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 52px; }
-    .join-copy p { max-width: 32em; margin: 22px 0 0; color: var(--quiet); }
-    .join-cards { border-top: 1px solid var(--line); }
-    .contact-card {
-      display: grid;
+    .ghost {
+      position: absolute;
+      left: calc(50% + var(--gx) + var(--px, 0) * var(--k) * 1px);
+      top: calc(var(--gy) + var(--py, 0) * var(--k) * .6px);
+      width: var(--gs);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, transparent 52%, var(--gc) 80%, transparent 100%);
+      mix-blend-mode: screen;
+      opacity: .5;
+      pointer-events: none;
+    }
+    .ghost--hex { border-radius: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: var(--gc); opacity: .14; }
+
+    .spark { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); fill: #fff; translate: -50% -50%; filter: drop-shadow(0 0 6px rgba(255, 150, 175, .9)); pointer-events: none; animation: twinkle var(--d) ease-in-out var(--delay) infinite; }
+    .spark--blue { filter: drop-shadow(0 0 6px rgba(110, 165, 255, .95)); }
+    .spark--lime { filter: drop-shadow(0 0 6px rgba(180, 245, 60, .95)); }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(.15) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1) rotate(45deg); opacity: 1; }
+    }
+
+    .loose { position: absolute; left: var(--x); top: var(--y); filter: blur(var(--blur)); opacity: var(--o, 1); pointer-events: none; animation: loose-drift var(--d) ease-in-out infinite alternate; }
+    .loose-p { perspective: 60em; font-size: var(--u2); }
+    .loose .card { transform: rotate3d(var(--ax), var(--ay), var(--az), 40deg); animation: tumble var(--d) linear var(--delay) infinite; }
+    @keyframes tumble {
+      from { transform: rotate3d(var(--ax), var(--ay), var(--az), 0turn); }
+      to { transform: rotate3d(var(--ax), var(--ay), var(--az), 1turn); }
+    }
+    @keyframes loose-drift {
+      from { translate: 0 -14px; }
+      to { translate: 0 18px; }
+    }
+
+    .hero-copy { position: relative; z-index: 1; display: grid; justify-items: center; padding: 16px var(--gutter) 0; text-align: center; }
+    /* 文字の下だけを暗くして、宝石の明るい面の上でも読めるようにする */
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: -34px -100vw -600px;
+      z-index: -1;
+      background: linear-gradient(to bottom, transparent, rgba(27, 3, 9, .55) 60px, rgba(27, 3, 9, .82) 170px, rgba(27, 3, 9, .94) 330px);
+      pointer-events: none;
+    }
+    .hero-title { margin: 0; display: grid; justify-items: center; gap: 6px; }
+    .hero-sub { font: 800 1rem/1.5 var(--mincho); letter-spacing: .34em; margin-right: -.34em; color: var(--gold); text-shadow: 0 1px 2px rgba(27, 3, 9, .9), 0 0 14px rgba(27, 3, 9, .85); }
+    .hero-name {
+      font: 800 clamp(1.5rem, 4.3vw, 3.3rem)/1.3 var(--mincho);
+      font-feature-settings: "palt";
+      letter-spacing: .05em;
+      text-shadow: 0 0 26px rgba(255, 40, 80, .75), 0 2px 0 rgba(27, 3, 9, .6);
+    }
+    .hero-name span { display: inline-block; }
+    .hero-lead { max-width: 51em; margin: 12px 0 0; color: rgba(255, 246, 242, .92); }
+    .hero-lead span { display: inline-block; text-wrap: balance; }
+    .hero-lead, .sec-note, .invite-copy { word-break: auto-phrase; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-top: 20px; }
+    /* ボタン：カットした石のような板。押すと沈む */
+    .gem {
+      --cut: 11px;
+      --lift: 6px;
+      --face: linear-gradient(112deg, rgba(255, 255, 255, .95) 0 30%, transparent 30.4%), linear-gradient(#fff, #ffe9e2 55%, #f6cfc6);
+      --side: linear-gradient(#d99a8c, #7d3a34);
+      --oct: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
       align-items: center;
-      grid-template-columns: 26px minmax(0, 1fr) auto 20px;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 22px;
+      font-weight: 750;
+      color: var(--garnet);
+      filter: drop-shadow(0 12px 10px rgba(12, 0, 6, .55));
+      transition: translate .16s, filter .16s, color .16s;
+    }
+    .gem::before, .gem::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--oct); }
+    .gem::before { inset: 0 0 calc(var(--lift) * -1); background: var(--side); transition: inset .16s; }
+    .gem::after {
+      background:
+        linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 2.5px),
+        linear-gradient(to top, rgba(20, 0, 10, .34), rgba(20, 0, 10, 0) 3px),
+        var(--face);
+    }
+    .gem svg { width: 15px; height: 15px; }
+    .gem--line svg { color: #007e33; }
+    .gem--ghost { --face: linear-gradient(112deg, rgba(255, 255, 255, .13) 0 30%, transparent 30.4%), linear-gradient(#3560ee, #1e40bd 46%, #122884); --side: linear-gradient(#0d1d66, #050a30); color: var(--ice); }
+    .gem:hover, .gem:focus-visible { --face: linear-gradient(112deg, rgba(255, 255, 255, .5) 0 30%, transparent 30.4%), linear-gradient(#d3ff6e, #b4f53c 50%, #8fd31a); --side: linear-gradient(#5f9708, #274200); color: var(--plum); outline: none; }
+    .gem:hover, .gem:focus-visible { --lift: 4px; translate: 0 2px; }
+    .gem:focus-visible::after { box-shadow: inset 0 0 0 3px var(--plum); }
+    .gem:active { --lift: 0px; translate: 0 6px; filter: drop-shadow(0 2px 3px rgba(12, 0, 6, .6)); }
+
+    .hero-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--gutter) calc(clamp(16px, 3.2vw, 46px) + 26px); }
+    .archive-jump { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: italic 700 1rem/1 var(--didone); }
+    .archive-jump svg { width: 16px; height: 16px; transition: transform .2s; }
+    .archive-jump:hover svg { transform: translateY(3px); }
+    .pause {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(120% 90% at 50% 0, #b06bff, #5a1fc4 46%, #2a0a66);
+      box-shadow: inset 0 2px 1px rgba(255, 255, 255, .55), inset 0 -3px 4px rgba(10, 0, 40, .55), 0 4px 0 #17053c, 0 12px 14px rgba(12, 0, 6, .5);
+      color: #fff;
+      cursor: pointer;
+      transition: translate .16s, box-shadow .16s, background .2s, color .2s;
+    }
+    .pause:hover { background: radial-gradient(120% 90% at 50% 0, #e4ff9c, #b4f53c 50%, #7fbf12); color: var(--plum); }
+    .pause:active { translate: 0 4px; box-shadow: inset 0 2px 1px rgba(255, 255, 255, .4), 0 0 0 #17053c, 0 3px 4px rgba(12, 0, 6, .5); }
+    .pause svg { width: 16px; height: 16px; }
+    .pause[aria-pressed="true"] .pause-icon, .pause[aria-pressed="false"] .play-icon { display: none; }
+    .hero.is-paused *, .hero.is-away * { animation-play-state: paused !important; }
+
+    /* ── Event Archive ────────────────────── */
+    .archive { position: relative; padding-block: clamp(70px, 9vw, 128px) clamp(76px, 9vw, 124px); background: linear-gradient(rgba(27, 3, 9, .95), rgba(28, 8, 52, .965) 50%, rgba(7, 11, 40, .975)); }
+    .cut { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(16px, 3.2vw, 46px); }
+    .wrap { width: min(1300px, 100%); margin-inline: auto; padding-inline: var(--gutter); }
+    .sec-head { display: grid; justify-items: center; gap: 18px; margin-bottom: clamp(38px, 5.4vw, 70px); text-align: center; }
+    .sec-title { display: flex; align-items: center; gap: .4em; margin: 0; color: var(--gold); font: italic 800 clamp(2rem, 4.4vw, 3.3rem)/1.1 var(--didone); letter-spacing: .01em; }
+    .sec-title svg { flex: none; width: .36em; height: .36em; fill: #fff; filter: drop-shadow(0 0 6px rgba(110, 165, 255, 1)); }
+    .sec-head::after { content: ""; width: min(360px, 76%); height: 1px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 12px 1px rgba(80, 140, 255, .95); }
+    .sec-note { order: 3; max-width: 31em; margin: 0; color: rgba(255, 246, 242, .8); text-wrap: pretty; }
+
+    .feature {
+      --cut: clamp(18px, 2.6vw, 34px);
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(20px, 3.6vw, 60px);
+      padding: clamp(30px, 4.4vw, 66px);
+      background: linear-gradient(128deg, #d6001f, #98001a 40%, #4c0612 74%, #2b040d);
+      clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+    }
+    .feature::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(118deg, rgba(255, 255, 255, .2) 0 11%, transparent 11.15%),
+        linear-gradient(203deg, rgba(150, 80, 255, .42) 0 17%, transparent 17.15%),
+        linear-gradient(336deg, rgba(10, 0, 4, .34) 0 23%, transparent 23.15%),
+        linear-gradient(64deg, rgba(58, 102, 245, .45) 0 14%, transparent 14.15%);
+    }
+    .feature-flare { position: absolute; left: 31%; top: 9%; width: 120%; height: 2px; translate: -50% 0; z-index: -1; background: linear-gradient(90deg, transparent, #fff 50%, transparent); box-shadow: 0 0 22px 5px rgba(90, 150, 255, .6); mix-blend-mode: screen; }
+    .fan { --u: clamp(10.5px, 1.5vw, 19px); position: relative; height: calc(var(--u) * 18.4); font-size: var(--u); perspective: 70em; }
+    .fan .card { position: absolute; left: 50%; top: 50%; margin: -7em 0 0 -5em; }
+    .fan .card--wide { margin: -5em 0 0 -7em; }
+    .feature-date, .deal-date { display: block; color: var(--gold); font: italic 700 1rem/1.5 var(--didone); font-variant-numeric: lining-nums; letter-spacing: .04em; }
+    .feature h3 { margin: 2px 0 16px; font: 800 1rem/1.5 var(--mincho); letter-spacing: .12em; }
+    .feature-story p { margin: 0; color: rgba(255, 246, 242, .92); }
+    .feature-story p + p { margin-top: 8px; }
+    .feature-story strong { color: #fff; font-weight: 800; box-shadow: inset 0 -.42em 0 rgba(180, 245, 60, .4); }
+    .feature-thanks { margin: 22px 0 0; font: 800 1rem/1.7 var(--mincho); letter-spacing: .08em; }
+    .feature-thanks strong { display: block; color: var(--gold); font-weight: inherit; }
+    .feature-thanks span { display: inline-block; }
+
+    .hand { --u: clamp(13px, 1.42vw, 19px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 42px); margin-top: clamp(54px, 7.4vw, 104px); }
+    .deal { display: grid; align-content: start; gap: 26px; }
+    .flip { justify-self: center; font-size: var(--u); perspective: 70em; }
+    .deal.is-facedown .card { transform: rotate(0deg) rotateY(180deg); }
+    .deal .card { transition-delay: calc(var(--k, 0) * 130ms); }
+    .deal-copy h3 { margin: 2px 0 10px; font: 800 1rem/1.5 var(--mincho); letter-spacing: .1em; }
+    .deal-copy p { margin: 0; color: rgba(255, 246, 242, .78); text-wrap: pretty; }
+    .deal-copy .lede { margin-bottom: 6px; color: var(--ice); font: 800 1rem/1.7 var(--mincho); }
+
+    /* ── Welcome ──────────────────────────── */
+    .join { position: relative; overflow: hidden; overflow: clip; padding: clamp(76px, 10vw, 150px) var(--gutter); }
+    .join::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(75% 85% at 50% 50%, rgba(6, 9, 34, .05), rgba(6, 9, 34, .58)); }
+    .join .cut { bottom: auto; top: -1px; rotate: 180deg; }
+    .join-flare { position: absolute; left: 50%; top: 50%; width: min(150vw, 2000px); height: 2px; translate: -50% -50%; background: linear-gradient(90deg, transparent, #fff 50%, transparent); box-shadow: 0 0 34px 8px rgba(80, 140, 255, .62); mix-blend-mode: screen; pointer-events: none; }
+    .invite-stack { position: relative; width: min(470px, 100%); margin-inline: auto; }
+    .invite-back {
+      position: absolute;
+      inset: 0;
+      border-radius: clamp(14px, 2vw, 22px);
+      font-size: 30px;
+      rotate: var(--fan);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 .46em, var(--lattice, rgba(255, 222, 228, .24)) .46em .54em),
+        repeating-linear-gradient(-45deg, transparent 0 .46em, var(--lattice, rgba(255, 222, 228, .24)) .46em .54em),
+        linear-gradient(155deg, var(--back-a, #e6002c), var(--back-b, #8a0019));
+      box-shadow: inset 0 0 0 .42em var(--ice), inset 0 0 0 .5em var(--trim, var(--gold)), 0 24px 60px rgba(20, 0, 6, .5);
+    }
+    .invite {
+      position: relative;
+      padding: clamp(84px, 9vw, 100px) clamp(26px, 6vw, 46px);
+      border-radius: clamp(14px, 2vw, 22px);
+      background: var(--ice);
+      color: var(--ruby);
+      box-shadow: 0 30px 80px rgba(20, 0, 6, .55);
+      rotate: -1.4deg;
+    }
+    .invite::before { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(200, 0, 26, .4); border-radius: clamp(8px, 1.2vw, 14px); pointer-events: none; }
+    .invite > .idx { font-size: 2.2rem; left: .62em; top: .56em; }
+    .invite > .idx--flip { left: auto; top: auto; right: .62em; bottom: .56em; }
+    .invite-copy { margin: 0 0 26px; color: #5d3840; text-wrap: pretty; }
+    .invite-links { border-top: 1px solid rgba(20, 36, 94, .2); color: var(--navy); }
+    .link-row {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto 18px;
+      align-items: center;
       gap: 13px;
-      min-height: 74px;
-      padding: 12px;
-      border-bottom: 1px solid var(--line);
+      min-height: 72px;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(20, 36, 94, .2);
       transition: background .2s;
     }
-    .contact-card:hover { background: #e5e8e2; }
-    .contact-icon svg { width: 23px; height: 23px; }
-    .contact-icon.line { color: #007e33; }
-    .contact-icon.instagram { color: #973e69; }
-    .contact-card h3 { grid-column: 2; margin: 0; font-size: inherit; line-height: 1.35; }
-    .contact-card h3 span { display: block; color: var(--quiet); font: 600 1em/1.4 var(--mono); text-transform: uppercase; }
-    .contact-badge { grid-column: 3; grid-row: 1; justify-self: end; padding-inline: 6px; background: var(--violet-tint); font: 800 1em/1.65 var(--mono); }
-    .contact-icon { grid-column: 1; grid-row: 1; }
-    .contact-arrow { grid-column: 4; grid-row: 1; justify-self: end; }
-    .site-footer { border-top: 1px solid var(--line); }
-    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 86px; padding-block: 16px; }
-    .footer-logo { display: flex; align-items: center; gap: 8px; font: 900 1em/1 var(--display); }
-    .footer-logo img { width: 32px; height: 28px; object-fit: contain; }
-    .footer-copy { margin: 0; color: var(--quiet); }
+    .link-row:hover { background: rgba(47, 92, 240, .08); }
+    .link-row:focus-visible { outline-color: var(--ruby); outline-offset: -2px; }
+    .link-icon svg { width: 23px; height: 23px; }
+    .link-icon.line { color: #007e33; }
+    .link-icon.instagram { color: #973e69; }
+    .link-name { grid-column: 2; font-weight: 700; line-height: 1.35; }
+    .link-name span { display: block; color: #5f6a92; font: italic 600 1rem/1.4 var(--didone); }
+    .link-badge { grid-column: 3; padding: 0 10px; background: var(--lime); color: var(--plum); font: italic 700 1rem/1.6 var(--didone); }
+    .link-arrow { grid-column: 4; justify-self: end; }
 
-    @media (max-width: 1320px) {
-      .hero-title { font-size: 4.5rem; }
+    .site-footer { position: relative; background: rgba(6, 9, 32, .96); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 92px; padding-block: 18px; }
+    .footer-logo { display: flex; align-items: center; gap: 10px; font: italic 900 1rem/1 var(--didone); letter-spacing: .04em; }
+    .footer-logo img { width: 40px; height: 34px; object-fit: contain; }
+    .footer-copy { margin: 0; color: rgba(255, 246, 242, .7); }
+
+    /* ── 3D で描いているあいだは，平面の飾りと背景を引っ込める ── */
+    .is-3d .emblem { opacity: 0; transition: opacity .35s; }
+    .is-3d .hero::before, .is-3d .hero-copy::before, .is-3d .cut, .is-3d .feature::before, .is-3d .feature-flare, .is-3d .join::before, .is-3d .join-flare, .is-3d .invite-back { display: none; }
+    .is-3d .archive, .is-3d .feature, .is-3d .invite { background: none; box-shadow: none; clip-path: none; }
+    .is-3d .fan .card, .is-3d .deal .card { visibility: hidden; }
+    .is-3d .hero-name { color: transparent; text-shadow: none; }
+    .is-3d .sec-title { color: transparent; }
+
+    @media (min-width: 1180px) {
+      .hero-copy { padding-bottom: calc(clamp(16px, 3.2vw, 46px) + 34px); }
+      .hero-foot { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+      .hero-foot > * { pointer-events: auto; }
     }
-    @media (max-height: 770px) {
-      .activity { padding-top: 42px; }
-    }
-    @media (max-width: 980px) {
-      .hero-inner { min-height: max(608px, min(88svh, 820px)); grid-template-columns: minmax(285px, .86fr) minmax(0, 1.15fr); }
-      .hero-title { font-size: 3.75rem; }
-      .archive-feature { padding: 30px; }
-      .archive-feature-copy { width: 62%; }
+    @media (max-width: 1080px) {
+      .hand { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 54px; --u: clamp(13px, 2.1vw, 19px); }
     }
     @media (max-width: 820px) {
-      .hero-inner { min-height: 0; display: flex; flex-direction: column; }
-      .hero-identity { min-height: 58px; }
-      .hero-brand { gap: 5px; }
-      .hero-brand img { width: 36px; height: 32px; }
-      .hero-meta { gap: 8px; }
-      .hero-meta span + span { padding-left: 8px; }
-      .hero-copy { padding-top: 24px; }
-      .eyebrow { margin-bottom: 10px; }
-      .hero-title { font-size: 3rem; line-height: .95; }
-      .hero-title br:first-of-type { display: none; }
-      .orbit-stage { height: min(84vw, 442px); margin-inline: calc(-1 * var(--gutter)); }
-      .hero-info { padding: 0 0 10px; }
-      .hero-lead { line-height: 1.62; }
-      .hero-actions { margin-top: 8px; gap: 0 13px; }
-      .btn { min-height: 41px; }
-      .hero-bottom { min-height: 61px; }
-      .orbit-caption { display: none; }
-      .orbit-controls { gap: 5px; }
-      .orbit-controls button { width: 40px; height: 40px; }
-      .archive-jump { gap: 5px; }
-
-      .activity, .join { padding-block: 45px 52px; }
-      .activity-head { display: block; margin-bottom: 24px; }
-      .activity-note { margin-top: 14px; }
-      .archive-feature { min-height: 0; display: block; padding: 252px 20px 27px; margin-inline: calc(-1 * var(--gutter)); margin-bottom: 25px; }
-      .archive-feature-media { inset: 0 0 auto; height: 277px; }
-      .archive-feature-media::after { background: linear-gradient(0deg, #1a1e25, #1a1e2508 47%); }
-      .archive-feature::after { background: linear-gradient(0deg, #1a1e257a, #1a1e255e 50%, transparent 80%); }
-      .archive-feature-gallery img { width: 236px; height: 236px; }
-      .archive-feature-gallery .archive-whiteboard { width: 294px; }
-      .archive-feature-copy { width: 100%; }
-      .timeline-item { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 20px; }
-      .timeline-year, .timeline-item p { grid-column: 1; grid-row: auto; }
-      .timeline-item h3 { margin-top: 4px; }
-      .join-layout { grid-template-columns: 1fr; gap: 24px; }
+      .bar { padding-block: 12px; }
+      .bar-meta { gap: 10px; }
+      .bar-meta span + span { padding-left: 10px; }
+      .hero-lead { line-height: 1.75; }
+      .gem { min-height: 44px; padding: 0 16px; }
+      .feature { grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--gutter) * -.45); }
+      .fan { --u: clamp(10px, 2.9vw, 15px); }
+      .hand { grid-template-columns: minmax(0, 1fr); row-gap: 34px; --u: 9.6px; }
+      .deal { grid-template-columns: auto minmax(0, 1fr); gap: 18px; }
+      .flip { justify-self: start; }
+      .invite { rotate: -.8deg; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
     }
-    @media (max-width: 425px) {
-      .hero-title { font-size: 2.5625rem; }
+    /* スマホ（縦・横）とタブレット縦：ロゴを上に置き、カードの輪はその下で回す。手前を通るカードがロゴに重ならない */
+    @media (max-width: 820px), (max-height: 500px) {
+      .stage {
+        --ew: clamp(180px, min(54vw, 36svh), 420px);
+        --r: clamp(128px, min(36vw, 30svh), 300px);
+        --u: clamp(6.6px, min(1.8vw, 1.2svh), 12px);
+        --ry: calc(10px + var(--ew) * .842 + 22px);
+        --block: calc(var(--ry) + var(--r) * .375 + var(--u) * 8.6 + 14px);
+        min-height: var(--block);
+      }
+      .world {
+        --ew: inherit;
+        --r: inherit;
+        --u: inherit;
+        --logo-y: calc(50% - var(--block) / 2 + 10px + var(--ew) * .421);
+        --ring-y: calc(50% - var(--block) / 2 + var(--ry));
+        --tilt: 22deg;
+      }
+      .streak { top: 34%; }
+      .burst { --bx: -44vw !important; --by: 3% !important; }
     }
-    @media (max-width: 450px) {
-      .hero-meta { display: grid; gap: 0; text-align: right; line-height: 1.2; }
-      .hero-meta span + span { border: 0; padding: 0; }
-    }
-    @media (max-width: 365px) {
-      .hero-identity { min-height: 52px; }
-      .hero-copy { padding-top: 17px; }
-      .hero-title { font-size: 2.2rem; }
-      .orbit-stage { height: min(69vw, 245px); }
-      .hero-actions { gap: 0 8px; }
-      .btn { min-height: 36px; }
-      .hero-bottom { min-height: 53px; }
+    @media (max-width: 400px) {
+      .bar-meta span:first-child { display: none; }
+      .bar-meta span + span { border: 0; padding: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
@@ -323,353 +617,1740 @@
   </style>
 </head>
 <body>
+  <canvas class="gl" aria-hidden="true"></canvas>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="spade" viewBox="0 0 24 24"><path d="M12 1.5C8.2 6.6 2.8 9.6 2.8 14.3c0 2.6 2 4.6 4.5 4.6 1.4 0 2.7-.6 3.5-1.7-.2 2.1-.9 3.8-2.3 5.3h7c-1.4-1.5-2.1-3.2-2.3-5.3.8 1.1 2.1 1.7 3.5 1.7 2.5 0 4.5-2 4.5-4.6C21.2 9.6 15.8 6.6 12 1.5z"/></symbol>
+      <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.8C5.2 15.9 1.8 12.500 1.8 8.300c0-3 2.400-5.400 5.300-5.400 2 0 3.800 1.100 4.900 2.800 1.100-1.700 2.900-2.800 4.900-2.800 2.900 0 5.300 2.400 5.300 5.400 0 4.200-3.400 7.600-10.200 13.500z"/></symbol>
+      <symbol id="diamond" viewBox="0 0 24 24"><path d="M12 1c2.300 4 5.200 7.600 8.600 11-3.400 3.400-6.300 7-8.600 11-2.300-4-5.200-7.600-8.600-11C6.800 8.600 9.700 5 12 1z"/></symbol>
+      <symbol id="club" viewBox="0 0 24 24"><path d="M12 1.800a4.500 4.500 0 0 0-3.700 7.100 4.500 4.500 0 1 0 2.500 8c-.2 2.200-.9 3.900-2.300 5.600h7c-1.400-1.700-2.100-3.400-2.300-5.600a4.500 4.500 0 1 0 2.500-8A4.500 4.500 0 0 0 12 1.800z"/></symbol>
+      <symbol id="glint" viewBox="0 0 24 24"><path d="M12 0c.8 7.400 4.600 11.200 12 12-7.400.8-11.200 4.600-12 12-.8-7.400-4.600-11.200-12-12C7.400 11.200 11.200 7.400 12 0z"/></symbol>
+      <symbol id="i-line" viewBox="0 0 24 24"><path fill="currentColor" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></g></symbol>
+    </defs>
+  </svg>
+
   <main id="top">
     <section class="hero" id="jack" aria-labelledby="heroTitle">
-      <div class="hero-inner">
-        <div class="hero-identity">
-          <a class="hero-brand" href="#top"><img src="jack-logo-cutout.png" width="46" height="40" alt="">JACK</a>
-          <div class="hero-meta">
-            <span>Keio University</span>
-            <span>Since 2021</span>
-          </div>
-        </div>
-        <div class="hero-copy">
-          <p class="eyebrow">慶應義塾大学 公認サークル</p>
-          <h1 class="hero-title" id="heroTitle">
-            Japan<br>
-            <span class="hero-highlight">Anime</span><br>
-            Culture
-          </h1>
-        </div>
-        <div class="orbit-stage" id="orbit-stage" aria-hidden="true">
-          <div class="orbit-still">
-            <img src="Photo03.JPG" alt="" decoding="async" style="--crop: 57%">
-            <img src="Photo04.JPG" alt="" decoding="async" style="--crop: 57%">
-            <img src="Photo02.JPG" alt="" decoding="async">
-            <img src="Photo03.JPG" alt="" decoding="async" style="--crop: 66%">
-            <img src="Photo01.JPG" alt="" decoding="async" fetchpriority="high">
-          </div>
-          <div class="orbit-scene"></div>
-        </div>
-        <div class="hero-info">
-          <p class="hero-lead">
-            声優・アニメ業界の方々をお招きし、学園祭で記憶に残るイベントをつくる。
-            ジャパンアニメカルチャー研究会は、アニメ文化を中心に人と企画が集まる慶應義塾大学のサークルです。
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-line" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-              LINE OpenChat
-            </a>
-            <a class="btn btn-x" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              Follow on X
-            </a>
-            <a class="btn btn-instagram" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
-              Follow on Instagram
-            </a>
-          </div>
-        </div>
+      <div class="bar">
+        <a class="brand" href="#top">JACK</a>
+        <p class="bar-meta"><span>Keio University</span><span>Since 2021</span></p>
+      </div>
 
-        <div class="hero-bottom">
-          <a class="archive-jump" href="#activity">
-            Event Archive
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
-          </a>
-          <div class="orbit-controls" role="group" aria-label="活動写真のギャラリー" hidden>
-            <span class="orbit-caption" aria-hidden="true">01 / 08</span>
-            <button type="button" data-orbit-step="-1" aria-label="前の写真" title="前の写真">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
-            <button type="button" data-orbit-pause aria-pressed="false" aria-label="写真の自動回転を停止" title="自動回転を停止">
-              <svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
-              <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>
-            </button>
-            <button type="button" data-orbit-step="1" aria-label="次の写真" title="次の写真">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="scene">
+          <div class="world">
+            <img class="emblem" src="jack-logo-cutout.png" width="1254" height="1056" alt="" fetchpriority="high" draggable="false">
+            <div class="orbit"><div class="ring"></div><i class="gauge"></i></div>
           </div>
         </div>
       </div>
+
+      <div class="hero-copy">
+        <h1 class="hero-title" id="heroTitle">
+          <span class="sr-only">JACK</span>
+          <span class="hero-sub">慶應義塾大学 公認サークル</span>
+          <span class="hero-name"><span>ジャパンアニメ</span><span>カルチャー研究会</span></span>
+        </h1>
+        <p class="hero-lead">
+          <span>声優・アニメ業界の方々をお招きし、学園祭で記憶に残るイベントをつくる。</span>
+          <span>ジャパンアニメカルチャー研究会は、アニメ文化を中心に人と企画が集まる慶應義塾大学のサークルです。</span>
+        </p>
+        <div class="hero-actions">
+          <a class="gem gem--line" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-line"/></svg>LINE OpenChat
+          </a>
+          <a class="gem gem--ghost" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-x"/></svg>Follow on X
+          </a>
+          <a class="gem gem--ghost" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-instagram"/></svg>Follow on Instagram
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <a class="archive-jump" href="#activity">
+          Event Archive
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7"/></svg>
+        </a>
+        <button class="pause" type="button" aria-pressed="false" aria-label="カードの回転を停止" title="回転を停止" hidden>
+          <svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
+          <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>
+        </button>
+      </div>
     </section>
 
-    <section class="section activity" id="activity" aria-labelledby="activityTitle">
-      <div class="section-inner">
-        <div class="activity-head">
-          <div>
-            <h2 class="section-title" id="activityTitle">Event Archive</h2>
-          </div>
-          <p class="activity-note">これまでの学園祭イベントでは、第一線で活躍される声優の方々をお招きしてきました。</p>
+    <section class="archive" id="activity" aria-labelledby="activityTitle">
+      <svg class="cut" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,10 0,6 17,1 39,7 61,2 83,8 100,3 100,10" fill="#1b0309" fill-opacity=".95"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#8a45f5" stroke-opacity=".16" stroke-width="8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#9a5cff" stroke-opacity=".4" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#b4f53c" stroke-opacity="1" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title" id="activityTitle"><svg aria-hidden="true"><use href="#glint"/></svg>Event Archive<svg aria-hidden="true"><use href="#glint"/></svg></h2>
+          <p class="sec-note">これまでの学園祭イベントでは、第一線で活躍される声優の方々をお招きしてきました。</p>
         </div>
 
-        <article class="archive-feature" id="event-2026" aria-labelledby="event2026Title">
-          <div class="archive-feature-media" aria-hidden="true">
-            <div class="archive-feature-track">
-              <div class="archive-feature-gallery">
-                <img src="Photo11.JPG" alt="" width="420" height="440" loading="lazy" decoding="async">
-                <img class="archive-whiteboard" src="Photo13.jpg" alt="" width="540" height="440" loading="lazy" decoding="async">
-              </div>
-              <div class="archive-feature-gallery">
-                <img src="Photo11.JPG" alt="" width="420" height="440" loading="lazy" decoding="async">
-                <img class="archive-whiteboard" src="Photo13.jpg" alt="" width="540" height="440" loading="lazy" decoding="async">
+        <article class="feature" id="event-2026" aria-labelledby="event2026Title">
+          <span class="feature-flare" aria-hidden="true"></span>
+          <div class="fan" aria-hidden="true">
+            <div class="card card--wide" style="--tx: 4.2em; --ty: -4.3em; --fan: 6deg">
+              <div class="card-face"><div class="card-art"><img src="Photo13.jpg" alt="" width="1477" height="1108" loading="lazy" decoding="async"></div></div>
+            </div>
+            <div class="card" style="--tx: 2.2em; --ty: 2.1em; --fan: 10deg">
+              <div class="card-face"><div class="card-art"><img src="Photo11.JPG" alt="" width="1200" height="1200" loading="lazy" decoding="async"></div></div>
+            </div>
+            <div class="card card--event" data-suit="heart" data-tilt style="--tx: -5.4em; --ty: .2em; --fan: -9deg">
+              <div class="card-face">
+                <span class="idx"><b>26</b><svg><use href="#heart"/></svg></span>
+                <p class="card-names"><span>蒼井翔太</span></p>
+                <span class="idx idx--flip"><b>26</b><svg><use href="#heart"/></svg></span>
               </div>
             </div>
           </div>
-          <div class="talk-fx" aria-hidden="true">
-            <span class="talk-orange-sweep"></span>
-          </div>
-          <div class="archive-feature-copy">
-            <time class="archive-feature-year" datetime="2026-09-19">2026<span class="event-date-month">.9.19</span></time>
+          <div class="feature-copy">
+            <time class="feature-date" datetime="2026-09-19">2026.9.19</time>
             <h3 id="event2026Title">蒼井翔太様</h3>
-            <div class="archive-feature-story">
+            <div class="feature-story">
               <p>2年ぶりに開催となったJACK主催のトークショーは<strong>過去最大規模</strong>で行われた。</p>
               <p>「研究会」と題して蒼井さんのこれまでの人生・ご経験を深掘らせていただいた。</p>
               <p>ご来場していただいた方々・サークル員含め、全ての方々の人生の糧となったことは間違い無いだろう。</p>
             </div>
-            <p class="archive-feature-thanks">
+            <p class="feature-thanks">
               <span>トークショー満員御礼</span>
               <strong><span>ありがとう</span><span>ございました！</span></strong>
             </p>
           </div>
         </article>
 
-        <div class="timeline">
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2024-09-21">2024<span class="event-date-month">.9.21</span></time>
-            <h3>置鮎龍太郎様・阪口大助様</h3>
-            <p>積み重ねてきた企画力が、さらに形になったイベントである。</p>
-            <p>置鮎龍太郎様・阪口大助様を迎え、声優文化の魅力を存分に感じられる時間を届け、多くの来場者から好評を得た。</p>
+        <div class="hand">
+          <article class="deal" style="--k: 0">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="diamond" data-tilt style="--fan: -3deg">
+                <div class="card-face">
+                  <span class="idx"><b>24</b><svg><use href="#diamond"/></svg></span>
+                  <p class="card-names"><span>置鮎龍太郎</span><span>阪口大助</span></p>
+                  <span class="idx idx--flip"><b>24</b><svg><use href="#diamond"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2024-09-21">2024.9.21</time>
+              <h3>置鮎龍太郎様・阪口大助様</h3>
+              <p class="lede">積み重ねてきた企画力が、さらに形になったイベントである。</p>
+              <p>置鮎龍太郎様・阪口大助様を迎え、声優文化の魅力を存分に感じられる時間を届け、多くの来場者から好評を得た。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2023-09-23">2023<span class="event-date-month">.9.23</span></time>
-            <h3>小野坂昌也様・小西克幸様</h3>
-            <p>JACKの挑戦が大きく広がった年である。</p>
-            <p>「小野坂昌也 ニューヤングTV」とのコラボイベントとして、小野坂昌也様・小西克幸様を迎え、会場だけでなくSNS上でも大きな反響を得た。</p>
+          <article class="deal" style="--k: 1">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="club" data-tilt style="--fan: 2deg">
+                <div class="card-face">
+                  <span class="idx"><b>23</b><svg><use href="#club"/></svg></span>
+                  <p class="card-names"><span>小野坂昌也</span><span>小西克幸</span></p>
+                  <span class="idx idx--flip"><b>23</b><svg><use href="#club"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2023-09-23">2023.9.23</time>
+              <h3>小野坂昌也様・小西克幸様</h3>
+              <p class="lede">JACKの挑戦が大きく広がった年である。</p>
+              <p>「小野坂昌也 ニューヤングTV」とのコラボイベントとして、小野坂昌也様・小西克幸様を迎え、会場だけでなくSNS上でも大きな反響を得た。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2022-09-17">2022<span class="event-date-month">.9.17</span></time>
-            <h3>安元洋貴様</h3>
-            <p>声優という表現文化の奥深さに触れる特別な一日である。</p>
-            <p>安元洋貴様を迎え、作品や演技の魅力を身近に感じられるイベントとして、多くの来場者に楽しんでいただいた。</p>
+          <article class="deal" style="--k: 2">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="heart" data-tilt style="--fan: -2deg">
+                <div class="card-face">
+                  <span class="idx"><b>22</b><svg><use href="#heart"/></svg></span>
+                  <p class="card-names"><span>安元洋貴</span></p>
+                  <span class="idx idx--flip"><b>22</b><svg><use href="#heart"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2022-09-17">2022.9.17</time>
+              <h3>安元洋貴様</h3>
+              <p class="lede">声優という表現文化の奥深さに触れる特別な一日である。</p>
+              <p>安元洋貴様を迎え、作品や演技の魅力を身近に感じられるイベントとして、多くの来場者に楽しんでいただいた。</p>
+            </div>
           </article>
-          <article class="timeline-item">
-            <time class="timeline-year" datetime="2021-09-18">2021<span class="event-date-month">.9.18</span></time>
-            <h3>関智一様</h3>
-            <p>JACKの物語は、ここから始まった。</p>
-            <p>学園祭の舞台に関智一様を迎え、声優文化の魅力と熱量を来場者と共有する、活動の原点となる企画を実施した。</p>
+          <article class="deal" style="--k: 3">
+            <div class="flip" aria-hidden="true">
+              <div class="card card--event" data-suit="spade" data-tilt style="--fan: 3deg">
+                <div class="card-face">
+                  <span class="idx"><b>21</b><svg><use href="#spade"/></svg></span>
+                  <p class="card-names"><span>関智一</span></p>
+                  <span class="idx idx--flip"><b>21</b><svg><use href="#spade"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <div class="deal-copy">
+              <time class="deal-date" datetime="2021-09-18">2021.9.18</time>
+              <h3>関智一様</h3>
+              <p class="lede">JACKの物語は、ここから始まった。</p>
+              <p>学園祭の舞台に関智一様を迎え、声優文化の魅力と熱量を来場者と共有する、活動の原点となる企画を実施した。</p>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section join" id="join" aria-labelledby="joinTitle">
-      <div class="section-inner join-layout">
-        <div class="join-copy">
-          <h2 class="section-title" id="joinTitle">Welcome to JACK</h2>
-          <p>イベントづくりに関わりたい方、アニメカルチャーを一緒に盛り上げたい方は、OpenChat・X・Instagramから最新情報をご確認ください。</p>
-        </div>
-
-        <div class="join-cards">
-          <a class="contact-card line-card" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener" aria-label="LINE OpenChatを開く">
-            <div class="contact-icon line">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596a.629.629 0 01-.199.031c-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.271.173-.51.43-.595a.67.67 0 01.194-.033c.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-            </div>
-            <h3><span>LINE</span>OpenChat</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <a class="contact-card x-card" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener" aria-label="JACKのXを開く">
-            <div class="contact-icon x">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </div>
-            <h3><span>Official</span>X</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-
-          <a class="contact-card instagram-card" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener" aria-label="JACKのInstagramを開く">
-            <span class="contact-badge">New!</span>
-            <div class="contact-icon instagram">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
-            </div>
-            <h3><span>Official</span>Instagram</h3>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
+    <section class="join" id="join" aria-label="SNS・連絡先">
+      <svg class="cut" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,10 0,6 17,1 39,7 61,2 83,8 100,3 100,10" fill="#070b28" fill-opacity=".975"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#8a45f5" stroke-opacity=".16" stroke-width="8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#9a5cff" stroke-opacity=".4" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <polyline points="0,6 17,1 39,7 61,2 83,8 100,3" fill="none" stroke="#b4f53c" stroke-opacity="1" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="join-flare" aria-hidden="true"></span>
+      <div class="invite-stack">
+        <span class="invite-back invite-back--violet" style="--fan: 14deg" aria-hidden="true"></span>
+        <span class="invite-back" style="--fan: -8deg" aria-hidden="true"></span>
+        <span class="invite-back invite-back--blue" style="--fan: 6deg" aria-hidden="true"></span>
+        <div class="invite">
+          <span class="idx" aria-hidden="true"><b>J</b><svg><use href="#heart"/></svg></span>
+          <span class="idx idx--flip" aria-hidden="true"><b>J</b><svg><use href="#heart"/></svg></span>
+          <p class="invite-copy">イベントづくりに関わりたい方、アニメカルチャーを一緒に盛り上げたい方は、OpenChat・X・Instagramから最新情報をご確認ください。</p>
+          <div class="invite-links">
+            <a class="link-row" href="https://line.me/ti/g2/SlDmsfkaGeAqFneaECw583FW-SDzA__uh0UsqA" target="_blank" rel="noopener" aria-label="LINE OpenChatを開く">
+              <span class="link-icon line"><svg aria-hidden="true"><use href="#i-line"/></svg></span>
+              <span class="link-name"><span>LINE</span>OpenChat</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="link-row" href="https://x.com/jack_keio_sfc" target="_blank" rel="noopener" aria-label="JACKのXを開く">
+              <span class="link-icon"><svg aria-hidden="true"><use href="#i-x"/></svg></span>
+              <span class="link-name"><span>Official</span>X</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="link-row" href="https://www.instagram.com/jack.keio.koho?igsh=ZGxzcm8zczkweXJy" target="_blank" rel="noopener" aria-label="JACKのInstagramを開く">
+              <span class="link-icon instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></span>
+              <span class="link-name"><span>Official</span>Instagram</span>
+              <span class="link-badge">New!</span>
+              <span class="link-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <a class="footer-logo" href="./"><span><img src="jack-logo-cutout.png" alt=""></span>JACK</a>
-      <p class="footer-copy">© 2026 慶應義塾大学 ジャパンアニメカルチャー研究会</p>
+    <div class="wrap footer-inner">
+      <a class="footer-logo" href="./"><img src="jack-logo-cutout.png" width="1254" height="1056" alt="" loading="lazy">JACK</a>
+      <p class="footer-copy">© 2027 慶應義塾大学 ジャパンアニメカルチャー研究会</p>
     </div>
   </footer>
 
   <script type="module">
-    async function setupOrbit() {
-      const stage = document.getElementById("orbit-stage");
-      const mount = stage.querySelector(".orbit-scene");
-      const controls = document.querySelector(".orbit-controls");
-      const counter = controls.querySelector(".orbit-caption");
-      const pauseButton = controls.querySelector("[data-orbit-pause]");
-      const motion = matchMedia("(prefers-reduced-motion: reduce)");
-      const photos = [...stage.querySelectorAll(".orbit-still img")];
-      const logo = document.querySelector(".hero-brand img");
-      const [three, css3d] = await Promise.all([
-        import("three"),
-        import("https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/renderers/CSS3DRenderer.js"),
-        Promise.allSettled([...photos, logo].map(image => image.decode())),
-      ]);
-      if (photos.some(image => !image.naturalWidth)) return;
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const hero = document.querySelector(".hero");
+  const stage = document.getElementById("stage");
+  const ring = stage.querySelector(".ring");
+  const pauseButton = document.querySelector(".pause");
 
-      const { PerspectiveCamera, Scene, Group } = three;
-      const { CSS3DRenderer, CSS3DObject } = css3d;
-      const camera = new PerspectiveCamera(44, 1, 1, 3000);
-      const scene = new Scene();
-      const tilt = new Group();
-      const sphere = new Group();
-      tilt.add(sphere);
-      scene.add(tilt);
-      tilt.rotation.set(.10, 0, -.065);
-      const renderer = new CSS3DRenderer({ element: mount });
-      const tau = Math.PI * 2;
-      const mainRing = [4, 1, 2, 0, 1, 4, 3, 2];
-      const step = tau / mainRing.length;
+  /* ── 動きの状態（3D と平面版で共通） ───────── */
+  const BASE = -8;                 // カードの輪の自動回転（度/秒）
+  const state = { angle: 0, grow: 0, intro: 0, clock: 0, px: 0, py: 0, mx: 0, my: 0, pointer: false, still: reduce.matches, wake };
+  let view = null, paused = reduce.matches, speed = paused ? 0 : BASE, heading = Math.sign(BASE), drag = null;
+  let frame = 0, before = performance.now(), tx = 0, ty = 0, dirty = true;
+  const onScreen = new Set();
 
-      // Tangent photo planes on three latitudes leave open gaps around the front panel.
-      function addRing(items, latitude, offset) {
-        const radius = 397 * Math.cos(latitude);
-        for (const [index, photo] of items.entries()) {
-          const yaw = index * tau / items.length + offset;
-          const panel = document.createElement("div");
-          const isLogo = photo === -1 && logo.naturalWidth;
-          const image = (isLogo ? logo : photos[photo === -1 ? 1 : photo]).cloneNode();
-          image.removeAttribute("id");
-          image.removeAttribute("fetchpriority");
-          image.draggable = false;
-          panel.className = isLogo ? "orbit-panel orbit-logo-panel" : "orbit-panel";
-          panel.append(image);
-          const tile = new CSS3DObject(panel);
-          tile.position.set(radius * Math.sin(yaw), 397 * Math.sin(latitude), radius * Math.cos(yaw));
-          tile.rotation.set(-latitude, yaw, (index % 2 ? -1 : 1) * .025, "YXZ");
-          if (latitude) tile.scale.setScalar(.87);
-          sphere.add(tile);
-        }
-      }
+  function tick(now) {
+    frame = 0;
+    if (!view || document.hidden) return;
+    const gap = now - before, dt = Math.min(gap / 1000, .05);
+    before = now; dirty = false;
+    if (!paused) state.clock += dt;
+    if (state.still) state.grow = state.intro = 1;
+    state.grow = Math.min(1, state.grow + dt / 2.1);
+    state.intro = Math.min(1, state.intro + dt / 2.2);
+    if (!drag) {
+      const goal = paused ? 0 : Math.abs(BASE) * heading;      // 投げた向きにそのまま回り続ける
+      speed += (goal - speed) * (1 - Math.exp(-(paused ? 10 : 2.2) * dt));
+      state.angle += speed * dt;
+    }
+    const k = 1 - Math.exp(-5 * dt);
+    state.px += (tx - state.px) * k;
+    state.py += (ty - state.py) * k;
+    const moving = view.render(dt), live = onScreen.size > 0;
+    const settling = state.grow < 1 || Math.abs(tx - state.px) + Math.abs(ty - state.py) > .003 || (live && Math.abs(speed) > .05);
+    if (live && !paused && view.lighten) watch(gap);
+    if ((live && !paused) || settling || moving || drag || dirty) wake();
+  }
+  function wake() {
+    dirty = true;
+    if (!frame && view) { if (performance.now() - before > 120) before = performance.now() - 16; frame = requestAnimationFrame(tick); }
+  }
+  // 描画が追いつかない端末では，画質を少しずつ下げる
+  let slow = 0, seen = 0;
+  function watch(gap) {
+    if (gap > 200) return;
+    seen++; slow += gap > 24 ? 1 : 0;
+    if (seen >= 50) { if (slow > 25 && state.intro === 1) view.lighten(); seen = slow = 0; }
+  }
 
-      addRing(mainRing, 0, 0);
-      addRing([0, -1, 2, 1, 3, 2], .63, .43);
-      addRing([1, 3, 4, 1, 0, 2], -.63, -.41);
+  function setPaused(value) {
+    paused = value;
+    hero.classList.toggle("is-paused", paused);
+    pauseButton.setAttribute("aria-pressed", String(paused));
+    pauseButton.setAttribute("aria-label", paused ? "カードの回転を再開" : "カードの回転を停止");
+    pauseButton.title = paused ? "回転を再開" : "回転を停止";
+    wake();
+  }
+  pauseButton.addEventListener("click", () => setPaused(!paused));
+  pauseButton.hidden = false;
 
-      let angle = 0;
-      let target = 0;
-      let paused = motion.matches;
-      let visible = true;
-      let resumeAfter = 0;
-      let previousFrame = 0;
-      let frame = 0;
-      let drag = null;
+  stage.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, angle: state.angle, last: event.clientX, time: performance.now(), speed: 0 };
+    stage.setPointerCapture(drag.id);
+    stage.classList.add("is-dragging");
+    wake();
+  });
+  stage.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const perPixel = 150 / Math.max(320, stage.clientWidth), now = performance.now();
+    state.angle = drag.angle + (event.clientX - drag.x) * perPixel;
+    drag.speed = (event.clientX - drag.last) * perPixel / Math.max(.008, (now - drag.time) / 1000);
+    drag.last = event.clientX;
+    drag.time = now;
+  });
+  function release(event) {
+    if (drag?.id !== event.pointerId) return;
+    speed = clamp(drag.speed, -260, 260);
+    if (Math.abs(speed) > 14) heading = Math.sign(speed);
+    drag = null;
+    stage.classList.remove("is-dragging");
+    wake();
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) stage.addEventListener(type, release);
 
-      function paint() {
-        sphere.rotation.y = angle;
-        renderer.render(scene, camera);
-        const index = ((Math.round(-angle / step) % mainRing.length) + mainRing.length) % mainRing.length;
-        const label = String(index + 1).padStart(2, "0") + " / " + String(mainRing.length).padStart(2, "0");
-        if (counter.textContent !== label) counter.textContent = label;
-      }
+  addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse" || state.still) return;
+    state.pointer = true; state.mx = event.clientX; state.my = event.clientY;
+    tx = event.clientX / innerWidth * 2 - 1;
+    ty = event.clientY / innerHeight * 2 - 1;
+    wake();
+  }, { passive: true });
+  addEventListener("scroll", wake, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+  reduce.addEventListener("change", event => { state.still = event.matches; if (event.matches) { tx = ty = 0; setPaused(true); } });
 
-      function resize() {
-        const { clientWidth: width, clientHeight: height } = stage;
-        if (!width || !height) return;
-        camera.aspect = width / height;
-        camera.position.z = Math.max(1200, 1000 / camera.aspect);
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-        paint();
-      }
+  const watcher = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.isIntersecting ? onScreen.add(entry.target) : onScreen.delete(entry.target);
+      if (entry.target === hero) hero.classList.toggle("is-away", !entry.isIntersecting);
+    }
+    wake();
+  });
+  watcher.observe(hero);
+  watcher.observe(document.querySelector(".join"));
 
-      function wake() {
-        if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
-      }
-
-      function tick(now) {
-        frame = 0;
-        const dt = Math.min((now - previousFrame) / 1000, .032);
-        previousFrame = now;
-        if (!visible || document.hidden) return;
-        if (!drag && !paused && now >= resumeAfter) target -= dt * .105;
-        angle = motion.matches || Math.abs(target - angle) < .0003
-          ? target
-          : angle + (target - angle) * (1 - Math.exp(-12 * dt));
-        paint();
-        if (!paused || Math.abs(target - angle) > .0003) wake();
-      }
-
-      function setPaused(value) {
-        paused = value;
-        pauseButton.setAttribute("aria-pressed", String(paused));
-        pauseButton.title = paused ? "自動回転を再開" : "自動回転を停止";
-        if (!paused) {
-          resumeAfter = 0;
-          wake();
-        }
-      }
-
-      controls.addEventListener("click", event => {
-        const button = event.target.closest("button");
-        if (!button) return;
-        if (button === pauseButton) {
-          setPaused(!paused);
-        } else {
-          target = (Math.round(target / step) - Number(button.dataset.orbitStep)) * step;
-          resumeAfter = performance.now() + 7000;
-          wake();
-        }
-      });
-
-      stage.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        drag = { id: event.pointerId, x: event.clientX, angle: target };
-        stage.setPointerCapture(drag.id);
-        stage.classList.add("is-dragging");
-      });
-      stage.addEventListener("pointermove", event => {
-        if (drag?.id !== event.pointerId) return;
-        target = drag.angle + (event.clientX - drag.x) * Math.PI * 1.65 / stage.clientWidth;
-        wake();
-      });
-      function stopDrag(event) {
-        if (drag?.id !== event.pointerId) return;
-        drag = null;
-        stage.classList.remove("is-dragging");
-        target = Math.round(target / step) * step;
-        resumeAfter = performance.now() + 7000;
+  /* ── 過去のイベントのカード：画面に入ったらめくる ── */
+  if (!reduce.matches) {
+    const dealer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("is-facedown");
+        dealer.unobserve(entry.target);
         wake();
       }
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        stage.addEventListener(type, stopDrag);
+    }, { rootMargin: "0px 0px -12% 0px", threshold: .2 });
+    for (const deal of document.querySelectorAll(".deal")) {
+      if (deal.getBoundingClientRect().top < innerHeight * .9) continue;
+      deal.classList.add("is-facedown");
+      dealer.observe(deal);
+    }
+  }
+
+  /* ── 始める：まず 3D を試し，だめなら平面版にする ── */
+  function begin(next, name) {
+    view = next;
+    root.classList.remove("is-3d", "is-flat");
+    root.classList.add(name);
+    setPaused(paused);
+  }
+  const useFlat = () => begin(flat(state), "is-flat");
+  let fit = 0;
+  const refit = () => { clearTimeout(fit); fit = setTimeout(() => { view?.layout(); wake(); }, 120); };
+  Promise.race([world3d(state), new Promise((_, fail) => setTimeout(fail, 20000, new Error("時間切れ")))]).then(world => {
+    begin(world, "is-3d");
+    world.onLost(useFlat);
+    addEventListener("resize", refit);
+    new ResizeObserver(refit).observe(document.body);
+    document.fonts?.ready.then(refit);
+  }).catch(error => {
+    console.info("3D を使わずに表示します：" + error.message);
+    useFlat();
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     平面版：3D が使えない環境（古い端末や，ファイルを直接開いたとき）で使う
+     ══════════════════════════════════════════════════════════ */
+  function flat(state) {
+    /* ── 宝石の面（背景） ─────────────────── */
+    (() => {
+      const canvas = document.createElement("canvas");
+      canvas.className = "facets";
+      document.body.prepend(canvas);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const makeRamp = stops => Array.from({ length: 256 }, (_, n) => {
+        const v = n / 255;
+        let k = 1;
+        while (k < stops.length - 1 && stops[k][0] < v) k++;
+        const [p0, c0] = stops[k - 1];
+        const [p1, c1] = stops[k];
+        const f = (v - p0) / (p1 - p0);
+        return "rgb(" + c0.map((c, m) => Math.round(c + (c1[m] - c) * f)).join(",") + ")";
+      });
+      const ruby = makeRamp([[0, [14, 2, 8]], [.2, [58, 4, 16]], [.42, [134, 0, 15]], [.6, [198, 0, 26]], [.76, [238, 15, 51]], [.9, [255, 93, 120]], [1, [255, 222, 228]]]);
+      const sapphire = makeRamp([[0, [3, 5, 20]], [.2, [8, 16, 62]], [.42, [16, 36, 140]], [.6, [34, 74, 222]], [.76, [64, 124, 255]], [.9, [148, 194, 255]], [1, [232, 242, 255]]]);
+      const amethyst = makeRamp([[0, [10, 3, 22]], [.2, [36, 10, 72]], [.42, [80, 26, 152]], [.6, [124, 50, 216]], [.76, [162, 96, 255]], [.9, [208, 164, 255]], [1, [244, 234, 255]]]);
+      const gems = [ruby, sapphire, amethyst];
+      const tone = (v, gem) => gems[gem][clamp(Math.round(v * 255), 0, 255)];
+      const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+      let W = 0, H = 0, dpr = 1, tris = [], lines = [], shards = [];
+      let mx = .3, my = .25, queued = 0;
+
+      function build() {
+        let seed = 20210918;
+        const rand = () => {
+          seed = seed + 0x6d2b79f5 | 0;
+          let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+        let seed2 = 1997;
+        const rand2 = () => {
+          seed2 = seed2 + 0x6d2b79f5 | 0;
+          let t = Math.imul(seed2 ^ seed2 >>> 15, 1 | seed2);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+        W = canvas.clientWidth;
+        H = canvas.clientHeight;
+        dpr = Math.min(devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+
+        const cell = clamp(Math.max(W, H) / 6.2, 120, 260);
+        const cols = Math.ceil(W / cell) + 2;
+        const rows = Math.ceil(H / cell) + 2;
+        const pts = [];
+        for (let j = 0; j <= rows; j++) {
+          for (let i = 0; i <= cols; i++) {
+            pts.push([(i - 1 + (rand() - .5) * .88) * cell, (j - 1 + (rand() - .5) * .88) * cell]);
+          }
+        }
+        tris = [];
+        lines = [];
+        const add = (a, b, c) => {
+          const cx = (a[0] + b[0] + c[0]) / 3 / W;
+          const cy = (a[1] + b[1] + c[1]) / 3 / H;
+          const dir = rand() * Math.PI * 2;
+          const lean = .28 + rand() * .68;
+          tris.push({
+            a, b, c,
+            nx: Math.cos(dir) * lean,
+            ny: Math.sin(dir) * lean,
+            nz: Math.sqrt(1 - lean * lean),
+            base: .6 - .5 * Math.max(0, cx - .52) - .1 * cy + (rand() - .5) * .2,
+            prism: rand() < .075 ? rand() * Math.PI * 2 : null,
+            gem: (r => {
+              const pBlue = .03 + .66 * smooth(.6, 1.04, cx);
+              const pViolet = .02 + .1 * smooth(.36, .6, cx) * (1 - smooth(.8, 1, cx));
+              return r < pBlue ? 1 : r < pBlue + pViolet ? 2 : 0;
+            })(rand()),
+          });
+          if (rand() < .3) lines.push([a, b, .05 + rand() * .3, rand2() < .16]);
+        };
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            const a = pts[j * (cols + 1) + i];
+            const b = pts[j * (cols + 1) + i + 1];
+            const c = pts[(j + 1) * (cols + 1) + i];
+            const d = pts[(j + 1) * (cols + 1) + i + 1];
+            if (rand() < .5) { add(a, b, c); add(b, d, c); } else { add(a, b, d); add(a, d, c); }
+          }
+        }
+
+        // 右奥から放射する針状の破片
+        shards = [];
+        const fx = W * .88, fy = H * .56, reach = Math.hypot(W, H);
+        for (let n = 0; n < 34; n++) {
+          const dir = Math.PI * (.62 + rand() * 1.05) + (rand() < .2 ? Math.PI : 0);
+          const half = (.004 + rand() * .02) * (rand() < .25 ? 2.4 : 1);
+          const near = 30 + rand() * 190;
+          const far = reach * (.16 + rand() * .62);
+          shards.push({
+            p: [
+              [fx + Math.cos(dir) * near, fy + Math.sin(dir) * near],
+              [fx + Math.cos(dir - half) * far, fy + Math.sin(dir - half) * far],
+              [fx + Math.cos(dir + half) * far, fy + Math.sin(dir + half) * far],
+            ],
+            kind: rand(),
+            alpha: .5 + rand() * .45,
+            phase: rand(),
+          });
+        }
       }
 
-      resize();
-      new ResizeObserver(resize).observe(stage);
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible && !paused) wake();
-      }).observe(stage);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !paused) wake();
+      function draw() {
+        queued = 0;
+        const scrollable = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        const sy = clamp(scrollY / scrollable, 0, 1);
+        const drift = reduce.matches ? 0 : performance.now() / 1000;
+        let lx = -.55 + mx * 1.1 + sy * .95 + Math.sin(drift * .23) * .22;
+        let ly = -.5 + my * .8 + sy * .3 + Math.cos(drift * .19) * .16;
+        let lz = .82;
+        const len = Math.hypot(lx, ly, lz);
+        lx /= len; ly /= len; lz /= len;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineJoin = "round";
+        for (const t of tris) {
+          const d = t.nx * lx + t.ny * ly + t.nz * lz;
+          const spec = Math.pow(Math.max(0, d), 22);
+          const v = t.base + (d - .62) * .95 + spec * .55;
+          ctx.beginPath();
+          ctx.moveTo(t.a[0], t.a[1]);
+          ctx.lineTo(t.b[0], t.b[1]);
+          ctx.lineTo(t.c[0], t.c[1]);
+          ctx.closePath();
+          ctx.fillStyle = ctx.strokeStyle = tone(v, t.gem);
+          ctx.lineWidth = .8;
+          ctx.fill();
+          ctx.stroke();
+          if (t.prism !== null) {
+            const g = ctx.createLinearGradient(t.a[0], t.a[1], t.c[0], t.c[1]);
+            g.addColorStop(0, "rgba(76,232,255,0)");
+            g.addColorStop(.3, "rgba(76,232,255,.9)");
+            g.addColorStop(.55, "rgba(255,79,216,.9)");
+            g.addColorStop(.8, "rgba(255,214,102,.85)");
+            g.addColorStop(1, "rgba(106,59,255,0)");
+            ctx.globalAlpha = clamp(.16 + spec * 1.6 + Math.max(0, d - .5) * .7, 0, .85);
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        for (const s of shards) {
+          const glow = .5 + .5 * Math.sin((s.phase + sy * 2 + mx * .6) * Math.PI * 2 + drift * .5);
+          ctx.beginPath();
+          ctx.moveTo(s.p[0][0], s.p[0][1]);
+          ctx.lineTo(s.p[1][0], s.p[1][1]);
+          ctx.lineTo(s.p[2][0], s.p[2][1]);
+          ctx.closePath();
+          if (s.kind < .36) {
+            ctx.fillStyle = "rgba(5,8,34," + s.alpha + ")";
+          } else if (s.kind < .5) {
+            ctx.fillStyle = "rgba(" + Math.round(40 + glow * 50) + "," + Math.round(88 + glow * 72) + ",255," + s.alpha * .85 + ")";
+          } else if (s.kind < .62) {
+            ctx.fillStyle = "rgba(" + Math.round(130 + glow * 50) + "," + Math.round(56 + glow * 40) + ",255," + s.alpha * .85 + ")";
+          } else if (s.kind > .95) {
+            ctx.fillStyle = "rgba(" + Math.round(165 + glow * 30) + ",255," + Math.round(50 + glow * 40) + "," + (.5 + glow * .45) + ")";
+          } else if (s.kind < .84) {
+            ctx.fillStyle = "rgba(" + Math.round(190 + glow * 65) + ",0," + Math.round(26 + glow * 50) + "," + s.alpha * .9 + ")";
+          } else {
+            const g = ctx.createLinearGradient(s.p[0][0], s.p[0][1], s.p[1][0], s.p[1][1]);
+            g.addColorStop(0, "rgba(106,59,255,.0)");
+            g.addColorStop(.35, "rgba(106,59,255,.8)");
+            g.addColorStop(.6, "rgba(255,79,216,.85)");
+            g.addColorStop(.85, "rgba(76,232,255,.8)");
+            g.addColorStop(1, "rgba(255,214,102,0)");
+            ctx.globalAlpha = .45 + glow * .5;
+            ctx.fillStyle = g;
+          }
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.moveTo(s.p[0][0], s.p[0][1]);
+          ctx.lineTo(s.p[1][0], s.p[1][1]);
+          ctx.strokeStyle = "rgba(255,235,240," + (.1 + glow * .5) + ")";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+        for (const [a, b, alpha, neon] of lines) {
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.strokeStyle = neon ? "rgba(180,245,60," + Math.min(1, .55 + alpha * 1.5) + ")" : "rgba(255,240,244," + alpha + ")";
+          ctx.lineWidth = neon ? 1.6 : 1;
+          ctx.stroke();
+        }
+      }
+
+      const request = () => { if (!queued) queued = requestAnimationFrame(draw); };
+      build();
+      draw();
+      addEventListener("scroll", request, { passive: true });
+      addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse") return;
+        mx = event.clientX / innerWidth;
+        my = event.clientY / innerHeight;
+        request();
+      }, { passive: true });
+      addEventListener("resize", () => {
+        if (Math.abs(canvas.clientWidth - W) < 2 && Math.abs(canvas.clientHeight - H) < 140) return;
+        build();
+        request();
       });
-      motion.addEventListener("change", event => setPaused(event.matches));
-      stage.classList.add("is-3d");
-      controls.hidden = false;
-      setPaused(paused);
+      // 光をゆっくり揺らす（約20fps）
+      setInterval(() => { if (!reduce.matches && !document.hidden) request(); }, 50);
+    })();
+
+    const index = (rank, suit, flip) =>
+      '<span class="idx' + (flip ? " idx--flip" : "") + '"><b>' + rank + '</b><svg><use href="#' + suit + '"/></svg></span>';
+    const courtCard = suit =>
+      '<div class="card" data-suit="' + suit + '"><div class="card-face">' + index("J", suit) +
+      '<div class="court"><b>J</b></div>' + index("J", suit, true) + "</div></div>";
+    const photoCard = photo =>
+      '<div class="card"><div class="card-face"><div class="card-photo" style="background-image:url(' + photo.src +
+      ");background-size:" + photo.size + ";background-position:" + photo.at + '"></div></div></div>';
+
+    // 写真は上下の余白を除いた範囲を切り出して使う
+    const photos = [
+      { src: "Photo01.JPG", size: "auto 310%", at: "46% 50.15%" },
+      { src: "Photo03.JPG", size: "auto 134%", at: "50% 50%" },
+      { src: "Photo02.JPG", size: "auto 297%", at: "40% 49.9%" },
+      { src: "Photo04.JPG", size: "cover", at: "50% 50%" },
+    ];
+    const suits = ["spade", "heart", "club", "diamond"];
+    const eventCards = [...document.querySelectorAll(".archive .card--event")].map(card => {
+      const copy = card.cloneNode(true);
+      copy.removeAttribute("data-tilt");
+      copy.removeAttribute("style");
+      return copy.outerHTML;
+    });
+    const deck = [];
+    for (let n = 0; n < 4; n++) {
+      deck.push(courtCard(suits[n]), photoCard(photos[n]));
+      if (eventCards[n]) deck.push(eventCards[n]);
+    }
+    deck.push(...eventCards.slice(4));
+    ring.innerHTML = deck.map((card, n) => '<div class="slot" style="--i:' + n + '">' + card + "</div>").join("");
+    ring.style.setProperty("--n", deck.length);
+    const slots = [...ring.children];
+    const step = 360 / slots.length;
+
+    // 手前と奥をゆっくり舞うカード
+    const loose = [
+      { x: "4%", y: "14%", u: "clamp(9px, 1.45vw, 21px)", blur: "5px", d: "19s", delay: "-4s", axis: [1, .6, .2], o: .9, card: courtCard("heart") },
+      { x: "88%", y: "6%", u: "clamp(6px, .8vw, 12px)", blur: "1.5px", d: "15s", delay: "-9s", axis: [.3, 1, .5], o: .85, card: courtCard("spade") },
+      { x: "83%", y: "38%", u: "clamp(10px, 1.5vw, 22px)", blur: "6px", d: "23s", delay: "-2s", axis: [.7, -1, .3], o: .85, card: courtCard("diamond") },
+      { x: "13%", y: "66%", u: "clamp(5px, .7vw, 10px)", blur: "1px", d: "17s", delay: "-12s", axis: [-.4, 1, .8], o: .8, card: courtCard("club") },
+    ];
+    stage.insertAdjacentHTML("afterbegin", '<span class="beam" style="--x: 6%; --rot: 24deg"></span><span class="beam beam--b" style="--x: 97%; --rot: -31deg"></span>');
+    stage.querySelector(".scene").insertAdjacentHTML("beforebegin", loose.map(item =>
+      '<div class="loose" style="--x:' + item.x + ";--y:" + item.y + ";--u2:" + item.u + ";--blur:" + item.blur + ";--d:" + item.d +
+      ";--delay:" + item.delay + ";--ax:" + item.axis[0] + ";--ay:" + item.axis[1] + ";--az:" + item.axis[2] + ";--o:" + item.o +
+      '"><div class="loose-p">' + item.card + "</div></div>").join(""));
+
+    // きらめき
+    const glints = [[12, 30, 26], [24, 12, 16], [31, 78, 20], [39, 20, 30], [58, 9, 18], [66, 30, 34], [73, 74, 22], [84, 26, 18], [91, 52, 28], [49, 86, 16], [7, 58, 18], [62, 60, 14]];
+    stage.insertAdjacentHTML("beforeend", '<span class="ghost" style="--gx: 9vw; --gy: 58%; --gs: 110px; --gc: rgba(76, 232, 255, .55); --k: -34"></span>' +
+      '<span class="ghost ghost--hex" style="--gx: 17vw; --gy: 72%; --gs: 190px; --gc: #3a66f5; --k: -62"></span>' +
+      '<span class="ghost" style="--gx: 25vw; --gy: 88%; --gs: 64px; --gc: rgba(180, 245, 60, .78); --k: -90"></span>' +
+      '<span class="ghost ghost--hex" style="--gx: -26vw; --gy: 8%; --gs: 90px; --gc: #6a3bff; --k: 58"></span>' +
+      '<span class="streak"></span><span class="burst" style="--bx: -11vw; --by: 20%; --bs: clamp(220px, 34vw, 520px); --k: 22"></span>');
+    stage.insertAdjacentHTML("beforeend", glints.map(([x, y, s], n) =>
+      '<svg class="spark' + ["", " spark--blue", " spark--lime"][n % 3] + '" style="--x:' + x + "%;--y:" + y + "%;--s:" + s + "px;--d:" + (2.6 + (n * 7 % 5) * .55) + "s;--delay:" + (-n * .73) + 's"><use href="#glint"/></svg>').join(""));
+
+    // カードを傾けて光らせる
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      for (const card of document.querySelectorAll("[data-tilt]")) {
+        card.addEventListener("pointermove", event => {
+          if (reduce.matches || card.closest(".is-facedown")) return;
+          const box = card.getBoundingClientRect();
+          const x = clamp((event.clientX - box.left) / box.width, 0, 1);
+          const y = clamp((event.clientY - box.top) / box.height, 0, 1);
+          card.classList.add("is-tilting");
+          card.style.setProperty("--ry", ((x - .5) * 22).toFixed(2) + "deg");
+          card.style.setProperty("--rx", ((.5 - y) * 16).toFixed(2) + "deg");
+          card.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+          card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+        });
+        card.addEventListener("pointerleave", () => {
+          card.classList.remove("is-tilting");
+          card.style.removeProperty("--rx");
+          card.style.removeProperty("--ry");
+        });
+      }
     }
 
-    setupOrbit().catch(() => {
-      // Keep the static photo layout usable if the renderer cannot load.
+    ring.classList.add("is-driven");
+    return {
+      render() {
+        const eased = 1 - Math.pow(1 - state.grow, 4), spin = state.angle - (1 - eased) * 250;
+        ring.style.transform = "rotateY(" + spin.toFixed(2) + "deg)";
+        ring.style.setProperty("--grow", (.12 + eased * .88).toFixed(4));
+        slots.forEach((slot, n) => slot.style.setProperty("--shade", ((1 - Math.cos((spin + n * step) * Math.PI / 180)) * .31).toFixed(3)));
+        stage.style.setProperty("--px", state.px.toFixed(3));
+        stage.style.setProperty("--py", state.py.toFixed(3));
+        return false;
+      },
+      layout() {},
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     3D の世界
+     ページの 1px を 3D 空間の長さ 1 とし，HTML の文字がある面を z = 0 に置く。
+     カメラはスクロールと一緒に下がるので，手前の物と奥の物は自然にずれて動く。
+     ══════════════════════════════════════════════════════════ */
+  async function world3d(state) {
+    const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.min.js");
+    const { Vector2, Vector3, Vector4, Color, Mesh, Group, Matrix4, Quaternion, BufferGeometry, Float32BufferAttribute } = THREE;
+    const canvas = document.querySelector(".gl");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    let broken = false;
+    renderer.debug.onShaderError = (gl, program, vertex, fragment) => { broken = true; console.info(gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); };
+
+    const scene = new THREE.Scene();
+    scene.background = new Color(.05, .003, .012);
+    const camera = new THREE.PerspectiveCamera(30, 1, 30, 5200);
+    const V = (x, y, z) => new Vector3(x, y, z);
+    const UP = V(0, 1, 0);
+    const random = seed => () => {
+      seed = seed + 0x6d2b79f5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const breathe = () => new Promise(done => requestAnimationFrame(() => done()));
+
+    /* ── 撮影スタジオ：暗い部屋に光の板を並べて，映り込みのもとにする ── */
+    const studio = new THREE.Scene(), whiteRoom = new THREE.Scene();
+    {
+      const sky = `varying vec3 p; void main() { p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
+      studio.add(new Mesh(new THREE.SphereGeometry(50, 32, 24), new THREE.ShaderMaterial({
+        side: THREE.BackSide, vertexShader: sky, toneMapped: false,
+        fragmentShader: `varying vec3 p; void main() {
+          vec3 d = normalize(p);
+          vec3 c = mix(vec3(.012, .002, .008), vec3(.17, .012, .03), smoothstep(-.7, .3, d.y));
+          c = mix(c, vec3(.34, .06, .09), smoothstep(.2, 1., d.y));
+          c += vec3(.02, .05, .24) * smoothstep(.1, .95, d.x);
+          c += vec3(.09, .02, .2) * smoothstep(.2, 1., -d.z) * smoothstep(-.6, .4, d.x);
+          gl_FragColor = vec4(c, 1.); }`,
+      })));
+      const panel = (room, dir, w, h, color, power, roll = 0, soft = .22) => {
+        const m = new Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({
+          side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+          uniforms: { c: { value: new Color(...color).multiplyScalar(power) }, s: { value: new Vector2(soft * Math.min(1, h / w), soft * Math.min(1, w / h)) } },
+          vertexShader: `varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+          fragmentShader: `varying vec2 q; uniform vec3 c; uniform vec2 s; void main() {
+            vec2 e = smoothstep(vec2(0.), s + .02, q) * smoothstep(vec2(0.), s + .02, 1. - q);
+            gl_FragColor = vec4(c * e.x * e.y, 1.); }`,
+        }));
+        m.position.set(...dir).normalize().multiplyScalar(10);
+        m.lookAt(0, 0, 0);
+        m.rotateZ(roll);
+        room.add(m);
+      };
+      const white = [1, .93, .9], pink = [1, .5, .55], red = [1, .1, .14], blue = [.18, .42, 1], violet = [.52, .2, 1], lime = [.66, 1, .12], gold = [1, .72, .34];
+      panel(studio, [-.62, .6, .5], 9, 6, white, 7.5, .2);           // 主光：左上の大きな板
+      panel(studio, [-.2, .95, .1], 12, 1.4, white, 6, .1);          // 天井の帯
+      panel(studio, [.25, .9, -.25], 10, 1, white, 5, -.2);
+      panel(studio, [.55, .7, .45], 3.4, 3.4, white, 5, .4);
+      panel(studio, [-.95, .12, .25], 1.2, 9, pink, 5);              // 左の縦帯
+      panel(studio, [-.85, -.1, -.45], .8, 9, white, 4);
+      panel(studio, [.92, .25, .3], 2.3, 9, blue, 7);                // 右の青い帯
+      panel(studio, [.8, -.05, -.55], .9, 9, [.5, .7, 1], 6);
+      panel(studio, [.35, .1, -.95], 7, 3.5, violet, 4, .3);
+      panel(studio, [-.35, .25, -.9], 6, 2.2, red, 5, -.2);
+      panel(studio, [-.5, -.75, .4], 5, .5, lime, 7, .5);            // 黄緑の細い線
+      panel(studio, [.6, -.7, .35], 4, 1.2, violet, 3, -.4);
+      panel(studio, [0, -.95, .25], 8, 1.6, red, 1.6);
+      panel(studio, [.1, .25, .96], 2.6, 1.4, gold, 1.4, .2);
+      // 紙と金だけは白い部屋を映す（赤い光で色が濁らないように）
+      whiteRoom.add(new Mesh(new THREE.SphereGeometry(50, 32, 24), new THREE.ShaderMaterial({
+        side: THREE.BackSide, vertexShader: sky, toneMapped: false,
+        fragmentShader: `varying vec3 p; void main() {
+          vec3 d = normalize(p), c = mix(vec3(.1, .06, .07), vec3(.62, .58, .58), smoothstep(-.75, .8, d.y));
+          c = mix(c, vec3(.2, .3, .75), .5 * smoothstep(.45, 1., d.x)); c = mix(c, vec3(.75, .28, .3), .4 * smoothstep(.45, 1., -d.x));
+          gl_FragColor = vec4(c, 1.); }`,
+      })));
+      panel(whiteRoom, [-.62, .6, .5], 8, 5, [1, .98, .95], 5.5, .2);
+      panel(whiteRoom, [-.1, .97, .05], 12, 1.6, [1, 1, 1], 5, .1);
+      panel(whiteRoom, [.6, .62, .5], 3, 3, [1, .97, .95], 3.6, .4);
+      panel(whiteRoom, [-.95, .05, .2], 1.1, 9, [1, .8, .78], 4);
+      panel(whiteRoom, [.94, .1, .25], 1.6, 9, [.62, .76, 1], 4.4);
+      panel(whiteRoom, [.2, -.85, .45], 7, .8, [1, .9, .8], 2.4, .2);
+      panel(whiteRoom, [0, .1, 1], 7, 5, [1, .98, .96], .7);
+    }
+    const envCube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    new THREE.CubeCamera(.1, 100, envCube).update(renderer, studio);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const ruddy = scene.environment = pmrem.fromScene(studio, .015, .1, 100).texture, neutral = pmrem.fromScene(whiteRoom, .015, .1, 100).texture;
+    pmrem.dispose();
+
+    /* ── 光 ── */
+    const key = new THREE.DirectionalLight(0xfffaf6, 2.5);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 5;
+    key.shadow.bias = -.0006;
+    key.shadow.normalBias = 1.2;
+    scene.add(key, key.target, new THREE.HemisphereLight(0xfff6f4, 0x6a4a5c, .9));
+    const lamp = new THREE.PointLight(0xffffff, 0, 1500, 1.2);   // ポインタについてくる明かり
+    scene.add(lamp);
+
+    /* ── 結晶：光の屈折と内側の反射を，面の式から直接たどる ── */
+    const uniforms = {
+      uEnv: { value: envCube.texture },
+      uLook: { value: new Vector2() },                 // 映り込みの向き（ポインタとスクロールで動く）
+      uPage: { value: new Vector2() },                 // 画面の画素 → ページの高さ
+      uVeil: { value: new Vector4(1e6, 1e6, 0, 0) },   // 文字の後ろを暗くする範囲
+    };
+    const GEM_GLSL = `
+      uniform samplerCube uEnv; uniform vec2 uLook, uPage; uniform vec4 uVeil;
+      vec3 studio(vec3 d, float blur) {
+        float c = cos(uLook.x), s = sin(uLook.x); d.xz = mat2(c, -s, s, c) * d.xz;
+        c = cos(uLook.y); s = sin(uLook.y); d.yz = mat2(c, -s, s, c) * d.yz;
+        return textureLod(uEnv, vec3(-d.x, d.yz), blur).rgb;
+      }
+      float fresnel(float c) { float g = 1. - clamp(c, 0., 1.); float g2 = g * g; return .045 + .955 * g2 * g2 * g; }
+      vec3 veil(vec3 col) {
+        float y = uPage.x - gl_FragCoord.y * uPage.y;
+        float k = smoothstep(uVeil.x, uVeil.x + 190., y) * .9 * (1. - step(uVeil.y, y));
+        k = max(k, uVeil.z * (1. - smoothstep(6., 96., y)));     // いちばん上の見出しの後ろ
+        return mix(col, vec3(.0075, .0012, .0035), k);
+      }`;
+
+    // 平面の集まり（半空間の共通部分）から多面体を作る
+    function polyhedron(planes) {
+      const N = planes.map(p => V(p[0], p[1], p[2])), W = planes.map(p => p[3]);
+      const faces = planes.map(() => []);
+      for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) for (let k = j + 1; k < N.length; k++) {
+        const jk = N[j].clone().cross(N[k]), det = N[i].dot(jk);
+        if (Math.abs(det) < 1e-5) continue;
+        const p = jk.multiplyScalar(W[i]).add(N[k].clone().cross(N[i]).multiplyScalar(W[j])).add(N[i].clone().cross(N[j]).multiplyScalar(W[k])).divideScalar(det);
+        if (N.some((n, m) => n.dot(p) > W[m] + 1e-4)) continue;
+        for (const f of [i, j, k]) if (!faces[f].some(v => v.distanceToSquared(p) < 1e-7)) faces[f].push(p);
+      }
+      const pos = [], nor = [], edge = [], out = [];
+      faces.forEach((f, i) => {
+        if (f.length < 3) return;
+        const n = N[i], c = f.reduce((s, v) => s.add(v), V(0, 0, 0)).divideScalar(f.length);
+        const u = f[0].clone().sub(c).normalize(), v = n.clone().cross(u), angle = p => Math.atan2(p.clone().sub(c).dot(v), p.clone().sub(c).dot(u));
+        f.sort((a, b) => angle(a) - angle(b));
+        f.forEach((a, j) => {
+          const b = f[(j + 1) % f.length], along = b.clone().sub(a).normalize();
+          const foot = c.clone().sub(a); foot.addScaledVector(along, -foot.dot(along));
+          const far = foot.length(); foot.divideScalar(-far);
+          for (const [q, e] of [[c, far], [a, 0], [b, 0]]) { pos.push(q.x, q.y, q.z); nor.push(n.x, n.y, n.z); edge.push(e); out.push(foot.x, foot.y, foot.z); }
+        });
+      });
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+      g.setAttribute("edge", new Float32BufferAttribute(edge, 1));
+      g.setAttribute("rim", new Float32BufferAttribute(out, 3));
+      return g;
+    }
+
+    const crystalMaterial = (planes, length, more, defines) => new THREE.ShaderMaterial({
+      uniforms: { ...uniforms, uPlane: { value: planes.map(p => new Vector4(...p)) }, uLen: { value: length }, uEdge: { value: .03 }, ...more },
+      defines: { PLANES: planes.length, ...defines },
+      vertexShader: `
+        attribute float edge; attribute vec3 rim, aAbsorb; attribute vec4 aTone;
+        varying vec3 vP, vN, vEye, vAbsorb, vRim; varying float vEdge, vZ; varying vec4 vTone; varying mat3 vTurn;
+        void main() {
+          mat4 m = modelMatrix * instanceMatrix; mat3 r = mat3(m); float s2 = dot(r[0], r[0]);
+          vTurn = r / sqrt(s2); vP = position; vN = normal; vEdge = edge; vRim = rim; vAbsorb = aAbsorb; vTone = aTone;
+          vEye = transpose(r) * (cameraPosition - m[3].xyz) / s2;
+          vec4 w = m * vec4(position, 1.); vZ = w.z;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: GEM_GLSL + `
+        varying vec3 vP, vN, vEye, vAbsorb, vRim; varying float vEdge, vZ; varying vec4 vTone; varying mat3 vTurn;
+        uniform vec4 uPlane[PLANES]; uniform float uLen, uEdge;
+        #ifdef SLAB
+        uniform vec4 uSide, uDim;
+        #endif
+        void main() {
+          vec3 v = normalize(vP - vEye), n = normalize(vN);
+          float F = fresnel(-dot(v, n));
+          vec3 d = refract(v, n, 1. / 1.55), p = vP, T = vec3(1.), body = vec3(0.);
+          float w = 1. - F;
+          for (int i = 0; i < 3; i++) {
+            float t = 1e4; vec3 m = n;
+            for (int j = 0; j < PLANES; j++) {
+              float q = dot(d, uPlane[j].xyz);
+              if (q > 1e-4) { float tt = (uPlane[j].w - dot(p, uPlane[j].xyz)) / q; if (tt < t) { t = tt; m = uPlane[j].xyz; } }
+            }
+            t = max(t, 0.); p += d * t;
+            #ifdef SLAB
+            T *= exp(-mix(mix(vAbsorb, vec3(1., 2.7, .14), smoothstep(uSide.x, uSide.x + uSide.y, vP.x + vP.y)), vec3(2.8, 1.3, .1), smoothstep(uSide.z, uSide.z + uSide.w, -vP.x - vP.y)) * t);
+            #else
+            T *= exp(-vAbsorb * t);
+            #endif
+            vec3 o = refract(d, -m, 1.55);
+            float f = dot(o, o) < .5 ? 1. : fresnel(dot(o, m));
+            #ifdef SLAB
+            vec3 e = studio(vTurn * o, 2.4); body += T * w * (1. - f) * mix(vec3(dot(e, vec3(.36, .34, .3))), e, .22) * 1.25;
+            #else
+            body += T * w * (1. - f) * studio(vTurn * o, 1.4) * smoothstep(-uLen, uLen * .35, p.y);
+            #endif
+            w *= f; d = reflect(d, m);
+          }
+          body += T * w * vec3(.5, .3, .34);
+          vec3 tint = mix(vec3(1.), exp(-vAbsorb * .35), .55);
+          #ifdef SLAB
+          tint = mix(vec3(1.), exp(-vAbsorb * .6), .85) * .8;
+          #endif
+          #ifdef SLAB
+          body = body * 1.15 + vec3(.2, .002, .014) * (.55 + .45 * T.r); body /= 1. + .4 * body.r;
+          #endif
+          vec3 col = body + studio(vTurn * reflect(v, n), .6) * F * tint;
+          // 面取り：辺の近くだけ法線を外へ倒すと，縁が光を拾う
+          float px = fwidth(vEdge), bevel = 1. - smoothstep(uEdge - px, uEdge + px, vEdge);
+          vec3 bn = normalize(n + normalize(vRim) * .62);
+          col = mix(col, body * .55 + studio(vTurn * reflect(v, bn), 1.) * (.12 + fresnel(-dot(v, bn))), bevel * .9);
+          #ifdef SLAB
+          col = mix(col, col * uDim.w / (1. + max(col.r, max(col.g, col.b)) * 2.4), smoothstep(0., 1., dot(vP.xy, uDim.xy) + uDim.z));     // 文字のある側は暗くする
+          gl_FragColor = vec4(col, 1.);
+          #else
+          float root = smoothstep(-uLen * .95, uLen * .35, vP.y);
+          col = col * mix(.05, 1., root) * vTone.w + vTone.rgb * bevel * root;
+          col = mix(vec3(.05, .003, .012), col, clamp(1. + (vZ + 60.) / 1300., .1, 1.));
+          gl_FragColor = vec4(veil(col), 1.);
+          #endif
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
     });
+    const ABSORB = { ruby: [.1, 2.6, 1.7], sapphire: [2.6, 1.1, .08], amethyst: [1, 2.3, .12] };
+    const quartz = [[3, 1.7], [11, 2.6], [23, 3.8]].map(([seed, length]) => {
+      const r = random(seed), planes = [];
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (r() - .5) * .22; planes.push([Math.cos(a), 0, Math.sin(a), .72 + r() * .3]); }
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + (r() - .5) * .2, e = .46 + (r() - .5) * .14; planes.push([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e), length * Math.sin(e) - r() * (i % 2 ? .2 : .05)]); }
+      planes.push([0, -1, 0, length]);
+      return { length, geometry: polyhedron(planes), material: crystalMaterial(planes, length) };
+    });
+
+    // 結晶の群れ：画面の縁に根を張り，中央へ向かって伸びる
+    function crystalRing({ cx, cy, w, h, count, seed, aim = .33, reach = 1, blueFrom = .62, shelf }) {
+      const r = random(seed), lists = quartz.map(() => []), unit = clamp(Math.min(w, h) / 900, .5, 1.15);
+      for (let i = 0; i < count; i++) {
+        const a = r() * Math.PI * 2, k = .98 + Math.pow(r(), 1.4) * .5, kind = r() < .2 ? 0 : r() < .5 ? 1 : 2;
+        let z = -540 + r() * 520, x, y, g, size, dir;
+        const grow = 20 + Math.pow(r(), 2.4) * 88, tx = (r() - .5) * w * aim, ty = (r() - .5) * h * aim;
+        let tz = 150 + r() * 420;
+        for (let again = 0; again < 2; again++) {
+          g = (dist - z) / dist; x = Math.cos(a) * w * .5 * k * 1.05 * g; y = Math.sin(a) * h * .5 * k * 1.15 * g;
+          size = grow * (z < -200 ? 1.3 : 1) * unit * reach;
+          dir = V(tx, ty, z + tz).sub(V(x, y, z)).normalize();
+          // 「Event Archive」の板にかかる結晶は，板の後ろから生やす（文字に重ならないように）
+          const out = Math.abs(dir.y) * size * quartz[kind].length + size;
+          if (again || !shelf || (shelf < 0 ? y - out > -h / 2 : y + out < h / 2)) break;
+          tz = 0; z = -190 - size * .9 - r() * 330;
+        }
+        const q = new Quaternion().setFromUnitVectors(UP, dir).multiply(new Quaternion().setFromAxisAngle(UP, r() * 6.28));
+        const side = x / w / g + .5, u = r();
+        const blue = .02 + .86 * smooth(blueFrom, blueFrom + .33, side), violet = .05 + .3 * smooth(blueFrom - .22, blueFrom, side) * (1 - smooth(.8, 1, side));
+        const absorb = ABSORB[u < blue ? "sapphire" : u < blue + violet ? "amethyst" : "ruby"], fade = .55 + r() * .5;
+        const neon = r() < .07;
+        lists[kind].push({ z, m: new Matrix4().compose(V(cx + x, cy + y, z), q, V(size, size, size)), a: absorb.map(c => c * fade), t: neon ? [.5, 1, .05, 1] : [0, 0, 0, 1] });
+      }
+      const group = new Group();
+      lists.forEach((list, i) => {
+        if (!list.length) return;
+        list.sort((p, q) => q.z - p.z);          // 手前から描くと，隠れた所の計算を省ける
+        const g = quartz[i].geometry.clone();
+        g.setAttribute("aAbsorb", new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(o => o.a)), 3));
+        g.setAttribute("aTone", new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(o => o.t)), 4));
+        const m = new THREE.InstancedMesh(g, quartz[i].material, list.length);
+        list.forEach((o, j) => m.setMatrixAt(j, o.m));
+        m.frustumCulled = false; m.renderOrder = 1;
+        group.add(m);
+      });
+      return group;
+    }
+
+    // 奥の壁：大きな宝石を内側から見たような面
+    const wallMaterial = new THREE.ShaderMaterial({
+      uniforms: { ...uniforms, uCell: { value: 170 } },
+      vertexShader: `
+        attribute float edge; attribute vec3 rim, tint; attribute vec4 glow;
+        varying vec3 vW, vN, vRim, vTint; varying float vEdge; varying vec4 vGlow;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normal; vRim = rim; vTint = tint; vEdge = edge; vGlow = glow; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: GEM_GLSL + `
+        uniform float uCell; varying vec3 vW, vN, vRim, vTint; varying float vEdge; varying vec4 vGlow;
+        void main() {
+          vec3 v = normalize(vW - cameraPosition), n = normalize(vN);
+          vec3 r = reflect(v, n), d = refract(v, n, 1. / 1.7);
+          vec3 inner = studio(reflect(d, normalize(vec3(n.yx * .8, 1.))), 3.2) * .5 + studio(r, 2.2) * .38;
+          float l = dot(inner, vec3(.34, .4, .26));
+          // 面の奥に透けるカット面：屈折した視線が奥の三角の格子に当たった所の向きで，映り込みを変える
+          float turn = n.x * 9. + n.y * 5., cs = cos(turn), sn = sin(turn);
+          vec2 g = mat2(cs, -sn, sn, cs) * (vW.xy + d.xy / max(.35, -d.z) * 210.) / uCell;
+          vec2 sk = vec2(g.x + g.y * .57735, g.y * 1.1547), id = floor(sk), f = fract(sk); float up = step(f.y, f.x);
+          vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9))) + up * 17.3 + turn) * 43758.5453);
+          vec3 back = normalize(vec3((h.xy - .5) * 1.5, 1.));
+          vec3 deep = studio(reflect(d, back), 3.4);
+          float dl = dot(deep, vec3(.34, .4, .26));
+          float seam = min(min(f.x, f.y), min(min(1. - f.x, 1. - f.y), abs(f.x - f.y))), pw = fwidth(seam) + 1e-4;
+          float shine = min(l, 1.1) * .72 + min(dl, 1.) * (.1 + .26 * h.z);
+          vec3 col = vTint * (.06 + shine) * vGlow.w + studio(r, 1.) * fresnel(-dot(v, n)) * .5;
+          col += vTint * (1. - smoothstep(0., pw * 1.5, seam)) * min(dl, .8) * .3 * vGlow.w;
+          float px = fwidth(vEdge), bevel = 1. - smoothstep(2.6 - px, 2.6 + px, vEdge);
+          vec3 bn = normalize(n + normalize(vRim) * .5);
+          col = mix(col, vTint * .3 + studio(reflect(v, bn), 1.2) * .22, bevel * .8) + vGlow.rgb * bevel;
+          gl_FragColor = vec4(veil(col), 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    function wall({ x0, x1, y0, y1, cell, seed, z = -760, light = [.42, .35], blueFrom = .6 }) {
+      const r = random(seed), cols = Math.ceil((x1 - x0) / cell) + 1, rows = Math.ceil((y0 - y1) / cell) + 1, pts = [];
+      for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) pts.push(V(x0 + (i - .5 + (r() - .5) * .85) * cell, y0 - (j - .5 + (r() - .5) * .85) * cell, z + (r() - .5) * cell * 1.15));
+      const pos = [], nor = [], edge = [], rim = [], tint = [], glow = [];
+      const add = (...t) => {
+        const n = t[1].clone().sub(t[0]).cross(t[2].clone().sub(t[0])).normalize();
+        if (n.z < 0) { n.negate(); [t[1], t[2]] = [t[2], t[1]]; }
+        const c = t[0].clone().add(t[1]).add(t[2]).divideScalar(3), u = (c.x - x0) / (x1 - x0), h = (y0 - c.y) / (y0 - y1), k = r();
+        const blue = .02 + .7 * smooth(blueFrom, .98, u), violet = .03 + .14 * smooth(blueFrom - .2, blueFrom, u);
+        const [cr, cg, cb] = k < blue ? [.05, .17, .95] : k < blue + violet ? [.3, .08, .85] : [.86, .008, .035];
+        const lit = .35 + 1.5 * Math.exp(-((u - light[0]) ** 2 / .05 + (h - light[1]) ** 2 / .09)), neon = r() < .05;
+        t.forEach((a, j) => {
+          const b = t[(j + 1) % 3], along = b.clone().sub(a).normalize(), foot = c.clone().sub(a);
+          foot.addScaledVector(along, -foot.dot(along));
+          const far = foot.length(); foot.divideScalar(-far);
+          for (const [q, e] of [[c, far], [a, 0], [b, 0]]) {
+            pos.push(q.x, q.y, q.z); nor.push(n.x, n.y, n.z); edge.push(e); rim.push(foot.x, foot.y, foot.z); tint.push(cr, cg, cb);
+            glow.push(...(neon ? [.22, .5, .02] : [0, 0, 0]), lit);
+          }
+        });
+      };
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const a = pts[j * (cols + 1) + i], b = pts[j * (cols + 1) + i + 1], c = pts[(j + 1) * (cols + 1) + i], d = pts[(j + 1) * (cols + 1) + i + 1];
+        if (r() < .5) { add(a, c, b); add(b, c, d); } else { add(a, d, b); add(a, c, d); }
+      }
+      const g = new BufferGeometry();
+      for (const [name, list, size] of [["position", pos, 3], ["normal", nor, 3], ["edge", edge, 1], ["rim", rim, 3], ["tint", tint, 3], ["glow", glow, 4]]) g.setAttribute(name, new Float32BufferAttribute(list, size));
+      const m = new Mesh(g, wallMaterial);
+      m.frustumCulled = false; m.renderOrder = 2;
+      return m;
+    }
+
+    /* ── 形をつくる道具 ── */
+    // 角の丸い板（カードや台紙）。縁は丸く面取りして，光がなめらかに回り込むようにする
+    function slabGeometry(w, h, r, t, b, seg = 7, steps = 4) {
+      const ring = [];
+      for (const [sx, sy, q] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= seg; i++) {
+        const a = (q + i / seg) * Math.PI / 2;
+        ring.push([sx * (w / 2 - r), sy * (h / 2 - r), Math.cos(a), Math.sin(a)]);
+      }
+      const half = Array.from({ length: steps + 1 }, (_, i) => { const a = i / steps * Math.PI / 2; return [b * (1 - Math.sin(a)), t / 2 - b * (1 - Math.cos(a)), Math.sin(a), Math.cos(a)]; });
+      const profile = [...half, ...half.map(([inset, z, nr, nz]) => [inset, -z, nr, -nz]).reverse()];
+      const pos = [], nor = [], uv = [], index = [], g = new BufferGeometry(), n = ring.length;
+      for (const side of [1, -1]) {
+        const base = pos.length / 3, from = index.length;
+        pos.push(0, 0, side * t / 2); nor.push(0, 0, side); uv.push(.5, .5);
+        for (const [x, y, nx, ny] of ring) { const px = x + nx * (r - b), py = y + ny * (r - b); pos.push(px, py, side * t / 2); nor.push(0, 0, side); uv.push(.5 + side * px / w, .5 + py / h); }
+        for (let i = 0; i < n; i++) { const a = base + 1 + i, c = base + 1 + (i + 1) % n; side > 0 ? index.push(base, a, c) : index.push(base, c, a); }
+        g.addGroup(from, index.length - from, side > 0 ? 0 : 1);
+      }
+      const base = pos.length / 3, from = index.length;
+      for (const [inset, z, nr, nz] of profile) for (const [x, y, nx, ny] of ring) { pos.push(x + nx * (r - inset), y + ny * (r - inset), z); nor.push(nx * nr, ny * nr, nz); uv.push(0, 0); }
+      for (let k = 0; k < profile.length - 1; k++) for (let i = 0; i < n; i++) { const a = base + k * n + i, c = base + k * n + (i + 1) % n; index.push(a, a + n, c, c, a + n, c + n); }
+      g.addGroup(from, index.length - from, 2);
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+      g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+      g.setIndex(index);
+      return g;
+    }
+    // 三角形を 1 枚ずつ並べて，面ごとに向きのはっきりした形にする（facets: [a, b, c, 色]）
+    function facetGeometry(facets) {
+      const pos = [], nor = [], col = [];
+      for (const [a, b, c, tone = [1, 1, 1], normal] of facets) {
+        const n = normal || b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+        for (const p of [a, b, c]) { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(...tone); }
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+      g.setAttribute("color", new Float32BufferAttribute(col, 3));
+      return g;
+    }
+
+    /* ── 素材 ── */
+    const shiny = [];                              // 白い部屋を映す素材。映り込みの向きをまとめて動かす
+    const white = m => { m.envMap = neutral; shiny.push(m); return m; };
+    const metal = (color, roughness = .22, power = 1.25) => white(new THREE.MeshStandardMaterial({ color, metalness: 1, roughness, envMapIntensity: power }));
+    const GOLD = metal(0xffc761, .2, 1.2), SILVER = metal(0xfff2ee, .14, 1.35), LIME = metal(0xa8f22c, .24, 1.6);
+    const sheet = (w, h) => Object.assign(document.createElement("canvas"), { width: Math.round(w), height: Math.round(h) });
+    const texture = (source, color = true) => { const t = new THREE.CanvasTexture(source); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
+    const photo = src => new Promise((done, fail) => { const i = new Image(), ok = () => done(i); i.onload = () => i.decode().then(ok, ok); i.onerror = () => fail(new Error(src)); i.src = src; });
+
+    // 板に落ちる影：角の丸い四角をぼかした濃さを式で描く（どの画面でもふちがなめらか）
+    const shadeShape = new THREE.PlaneGeometry(2, 2);
+    function shade(w, h, soft, dark) {
+      const m = new Mesh(shadeShape, new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, toneMapped: false,
+        uniforms: { uBox: { value: new Vector4(w / 2, h / 2, soft, dark) } },
+        vertexShader: `uniform vec4 uBox; varying vec2 q; void main() { q = position.xy * (uBox.xy + uBox.z * 2.6); gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 0., 1.); }`,
+        fragmentShader: `uniform vec4 uBox; varying vec2 q;
+          vec2 cover(vec2 x) { vec2 s = sign(x), a = abs(x); x = 1. + (.278393 + (.230389 + .078108 * a * a) * a) * a; x *= x; return s - s / (x * x); }
+          void main() { vec2 k = .5 * (cover((q + uBox.xy) / uBox.z) - cover((q - uBox.xy) / uBox.z)); gl_FragColor = vec4(.012, .001, .006, k.x * k.y * uBox.w); }`,
+      }));
+      m.renderOrder = 1;
+      return m;
+    }
+
+    /* ── トランプの絵柄（1em = 1 の座標で描く） ── */
+    const EM = matchMedia("(max-width: 820px)").matches ? 44 : 60;      // 絵の細かさ（スマホは軽く）
+    const SUIT = Object.fromEntries(["spade", "heart", "club", "diamond"].map(id => [id, new Path2D(document.querySelector("#" + id + " path").getAttribute("d"))]));
+    const INK = { heart: "#c00016", diamond: "#c00016", spade: "#0d1a4e", club: "#0d1a4e" };
+    const DIDONE = '"Bodoni Moda Variable", "Bodoni 72", Didot, serif', MINCHO = '"Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif';
+    // 文字は実寸に近い大きさで組んでから拡大する（細い線が消えないように）
+    const letter = (g, text, x, y, size, weight, family, optical) => {
+      g.save(); g.translate(x, y); g.scale(size / optical, size / optical);
+      g.font = weight + " " + optical + "px " + family; g.textAlign = "center"; g.fillText(text, 0, 0);
+      const w = g.measureText(text).width * size / optical; g.restore(); return w;
+    };
+    const suitMark = (g, suit, x, y, size) => { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 24, size / 24); g.fill(SUIT[suit]); g.restore(); };
+    const corners = (g, rank, suit) => {
+      const x = rank.length > 1 ? 1.62 : 1.2;
+      for (const turn of [0, 1]) { g.save(); if (turn) { g.translate(10, 14); g.rotate(Math.PI); } letter(g, rank, x, 2.1, 1.85, 800, DIDONE, 13); suitMark(g, suit, x, 3.02, 1.06); g.restore(); }
+    };
+    const roundRect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    // 同じ絵を 2 回描く：1 枚は色，もう 1 枚は「どこが金属の箔か」
+    function print(w, h, draw, paper = "#fff6f2") {
+      const color = sheet(w * EM, h * EM), foil = sheet(w * EM / 2, h * EM / 2);
+      const paint = (c, k, isFoil) => {
+        const g = c.getContext("2d");
+        g.setTransform(k, 0, 0, k, 0, 0);
+        g.fillStyle = isFoil ? "rgb(0,122,0)" : paper; g.fillRect(0, 0, w, h);
+        draw(g, (tone, shine = true) => { g.fillStyle = g.strokeStyle = isFoil ? (shine ? "rgb(0,140,30)" : "rgb(0,122,0)") : tone; }, isFoil);
+      };
+      paint(color, EM, false); paint(foil, EM / 2, true);
+      const f = texture(foil, false);
+      const m = white(new THREE.MeshPhysicalMaterial({ map: texture(color), roughnessMap: f, metalnessMap: f, roughness: 1, metalness: 1, specularIntensity: .4, clearcoat: .22, clearcoatRoughness: .28, envMapIntensity: .85 }));
+      m.userData.repaint = () => { paint(color, EM, false); m.map.needsUpdate = true; };
+      return m;
+    }
+    const court = suit => print(10, 14, (g, ink) => {
+      ink(INK[suit]);
+      corners(g, "J", suit);
+      g.lineWidth = .07; roundRect(g, 2.335, 1.535, 5.33, 10.93, .2); g.stroke();
+      g.save(); g.clip(); g.lineWidth = .09; g.beginPath(); g.moveTo(2.3, 12.5); g.lineTo(7.7, 1.5); g.stroke(); g.restore();
+      for (const [dx, dy, tone] of [[.25, .25, "#fff6f2"], [-.25, -.25, "#fff6f2"], [0, 0, INK[suit]]]) { ink(tone, tone !== "#fff6f2"); letter(g, "J", 4.86 + dx, 9.85 + dy, 8.4, 900, DIDONE, 84); }
+    });
+    const guest = (year, suit, names) => print(10, 14, (g, ink) => {
+      ink(INK[suit]);
+      corners(g, year, suit);
+      const step = 1.87, tall = Math.max(...names.map((n, i) => n.length * step + i * 1.955)), top = 7 - tall / 2;
+      names.forEach((name, i) => [...name].forEach((ch, j) => letter(g, ch, 5 + (names.length - 1) * 1.105 - i * 2.21, top + i * 1.955 + j * step + 1.5, 1.7, 800, MINCHO, 34)));
+    });
+    // 写真は上下の余白を除いた範囲を切り出して使う（size は枠の高さに対する倍率）
+    const snapshot = (slot, w, h, { size, at, contain, inset = .48 }) => slot.face = print(w, h, (g, ink, isFoil) => {
+      const img = slot.image, bw = w - inset * 2, bh = h - inset * 2, ratio = img ? img.naturalWidth / img.naturalHeight : 1;
+      g.save(); roundRect(g, inset, inset, bw, bh, .26);
+      if (isFoil) { g.fillStyle = "rgb(0,60,0)"; g.fill(); g.restore(); return; }
+      g.fillStyle = contain ? "#fff6f2" : "#3a0a12"; g.fill(); g.clip();
+      if (img) {
+        let ih = size ? bh * size : contain ? Math.min(bh, bw / ratio) : Math.max(bh, bw / ratio), iw = ih * ratio;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, inset + (bw - iw) * at[0], inset + (bh - ih) * at[1], iw, ih);
+      }
+      g.restore();
+    });
+    const back = (from, to, lattice, trim, w = 10, h = 14, pitch = .651, edge = .42) => print(w, h, (g, ink, isFoil) => {
+      ink("#fff6f2", false); g.fillRect(0, 0, w, h);
+      roundRect(g, edge, edge, w - edge * 2, h - edge * 2, .4);
+      if (isFoil) g.fillStyle = "rgb(0,74,70)"; else { const s = g.createLinearGradient(w * .2, 0, w * .8, h); s.addColorStop(0, from); s.addColorStop(1, to); g.fillStyle = s; }
+      g.fill();
+      g.save(); g.clip(); ink(lattice); g.lineWidth = .1; g.beginPath();
+      for (let x = -h; x < w + h; x += pitch) { g.moveTo(x, 0); g.lineTo(x + h, h); g.moveTo(x, h); g.lineTo(x + h, 0); }
+      g.stroke(); g.restore();
+      ink(trim); g.lineWidth = .16; roundRect(g, edge, edge, w - edge * 2, h - edge * 2, .4); g.stroke();
+    });
+    const BACKS = {
+      ruby: [["#e6002c", "#8a0019", "#f0748a", "#f0cf86"], GOLD],
+      sapphire: [["#3a66f5", "#0b1a66", "#8fa9f7", "#f0cf86"], GOLD],
+      violet: [["#9a4cff", "#2b0b66", "#c39bff", "#b4f53c"], LIME],
+    };
+
+    /* ── ロゴと書体がそろうのを待つ（写真は待たない） ── */
+    const patience = (promise, ms) => Promise.race([promise, new Promise(done => setTimeout(done, ms))]);
+    const guests = [["26", "heart", ["蒼井翔太"]], ["24", "diamond", ["置鮎龍太郎", "阪口大助"]], ["23", "club", ["小野坂昌也", "小西克幸"]], ["22", "heart", ["安元洋貴"]], ["21", "spade", ["関智一"]]];
+    const photos = ["Photo01.JPG", "Photo03.JPG", "Photo02.JPG", "Photo04.JPG", "Photo13.jpg", "Photo11.JPG"].map(src => ({ src }));
+    const [logoImage] = await Promise.all([
+      photo("jack-logo-cutout.png"),
+      patience(Promise.all([
+        document.fonts.load('800 34px "Shippori Mincho B1"', guests.flatMap(g => g[2]).join("")),
+        document.fonts.load('800 13px "Bodoni Moda Variable"', "J0123456789"),
+        document.fonts.load('900 84px "Bodoni Moda Variable"', "J"),
+      ]), 4000),
+    ]);
+    const logoSheet = sheet(1254, 1056);
+    {
+      const g = logoSheet.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, 1254, 1056); g.drawImage(logoImage, 0, 0);
+      g.getImageData(0, 0, 1, 1);          // ファイルを直接開いたとき（file://）はここで止まり，平面版に切り替わる
+    }
+    await breathe();
+    // 写真は 1 枚ずつ取り寄せ，届いた順にカードへ描き込む（電波が弱くても 3D はすぐ始まる）
+    const develop = async () => {
+      for (const slot of photos) {
+        try { slot.image = await photo(slot.src); slot.face.userData.repaint(); }
+        catch { if (slot.instead) scene.traverse(o => { if (Array.isArray(o.material) && o.material[0] === slot.face) o.material = [slot.instead, ...o.material.slice(1)]; }); }
+        state.wake();
+      }
+    };
+
+    const backs = Object.fromEntries(Object.entries(BACKS).map(([k, [tones, rim]]) => [k, [back(...tones), rim]]));
+    const courts = { spade: court("spade"), heart: court("heart"), club: court("club"), diamond: court("diamond") };
+    await breathe();
+    const guestFaces = guests.map(g => guest(...g));
+    await breathe();
+    const crops = [{ size: 3.1, at: [.46, .5015] }, { size: 1.34, at: [.5, .5] }, { size: 2.97, at: [.4, .499] }, { at: [.5, .5] }];
+    const photoFaces = crops.map((crop, i) => snapshot(photos[i], 10, 14, crop));
+    await breathe();
+    const cardShape = slabGeometry(10, 14, .6, .8, .2), wideShape = slabGeometry(14, 10, .6, .8, .2);
+    const card = (front, [reverse, rim], shape = cardShape) => { const m = new Mesh(shape, [front, reverse, rim]); m.castShadow = m.receiveShadow = true; return m; };
+
+    /* ── ロゴ：パーツごとに高さを変えて積み重ねる ── */
+    const LOGO = {"base":[["6LL356Lu5ILx18NN1uNL1aM51GMb0dMV0WMK0XLe0SLQ0DLKzYLKzSLCziKp1rIM1uHf1pHR1aHL0yHN0lHUzCI0w_LEwjLTtJOus8Ovs1Oos0OhtKOPtNNjtUNatmNQt1MeuIMLupMAuyLvuuLIulLBuIK4t5KstwKdtkJvtWJqsuJtsnJ2sgKbsYKrsEK6rXLEp9J1o4I_nkIHmcHfkgGqjEGNhzF7fyFrfeFlfNFTfFE8ezCBeoB3eIB1d6B6d0CJdgFFdVFbdCFpc0FubWF2Z8GHYhGhXZG8VrHvUhIbTdJKSAKUR3KRRzJ4RrJsRIJgQ1JPQhITQSINPrIRPlIZPfI5PVJRPHJeOdJtOWJ9OaKkOiKqPDK1PULDPeLWPmMAPtMGQCMMQIMUPSNnPROcPjOsPmO0PPPbPCPoO4PnJkJPJPI_InI9IYJDITJRIWKAKoNFK4NgKyNpKZNwKLONJ0OeJuOpJuPRJzPbKLPwKNP7KJP_J1P5EpMEEUL9DnMADeMRDeMwDkNCGkQeJBTeJETqJATvIlT1IZT-IhUzKeWaKpWqKaW2JwW-JdWmGZVRDET-CtT4CJT4B-T7B4UCB1UpB4U1CAU9GmXdG0XtG3YfHCYvJwaEJ5aLJ7aTJqafHwbDGRbrGHb6GFcjF4cyCVeLCHeYCEe9CHfICOfODMfQEZe8EkfFEnfjEvfvFxf0F0f7FogUFogxF1hPFrhbEvhwDDisC2i3CyjACyjoC7j0Dyj2EujfE4jkE6jvBGvYBCvsBFweBewqBwxFCcxICrxFIHuAIutvI0tyIrt_HcvLHXvaHXv7HcwJHrwPIZwMJwvUKAvOKLvZKLv7KRwKKfwPLFwOLZwFOetwOntmOstPO0tGRJsuResyRettRlt2R5t8SJuISTuZSbu5SsvBTLvATXu4TouJTyuAUPt0UVtqUWtIUSs7TysrTssjTsscT_sTV_sCWOsJWWsbWksoYkt_ZfucZsumZpusZfusYguaXTudVkt6U5t5UpuAUluqUuu-Whv0XOv6XawTXkwaYnwwZ4xAaSxKbcxLcJxdfCxjhIxcjGxJkKw0kjwxk8wilfwglrwYlwwDl6v5m0vzoju_ouuvovuQoquCobt8nmt-mDudk4uakVumj3upjpumjyudkhuGlRtnmatfqPrpqVrrqbryqTscp9sypas9pRtEpNtRpOtxpWt9p7uJqNuYqXusqevWqkvgqyvlrbvhrivWrnuyrwubsAuMsqt_szt5s3tRsvtAsHs1rxskrnsNrhrkrRrTrSrKsEquw2obxdn_xxoCyaogyvopzypS2Vqo2pqt3Xqq3fqe3gp83cpu3Upl04oCznndzenVzdnOztnE1Hmz1Tm61ZnJ16nv2Hnz2tnw3QnC3PmZ2_mD2_l83Fl53Xl75bmk6Mml6bmf6gmR6gl16Xlj28kD22j731kI6mk77Rk87ikz7lkG7ejz4wg34ogo4tgZ6jeX6mds6bdT6gc56fcU6bcL6RcG5gcG2Nc-11dB1tc-1lcy13cI11bg1lbJ1WbD0tbG0cbT0Lbp0CbqzVbIzAaxy9amzIaY2JYd2TYk2NZC15ZW1PZm1KZz1KaO1Taf10aq2Ia52eb32sb83Vb43bbw3jbM3ta438as4dai4oaZ4rZz4oZn4dZf36ZU3sZI3hYy3bYM3GX63GX03RXp6dVl6oVU6oUr6kUi6aUd5tUd4TU94FU83_U035UY3mUH3dTx3UTr25Tp2wTj22TD21Se2wSU2VSH2PRj2aRN2bQk2fQU2vQG4HPN4NO94POG6IMw6OMg"],["FYYHFMYPE7Y8EPZTELZgEMaBEUaNEuaXE7aiFPbQFdbVF-bUGJbMGZahHEaJHIZ8HHZbHBZQGjZDGYY5GFYKF4YG"],["GqSNGeSVGQS3FuTPFsT7F0UHGPUXGiVAHOVCHaU6HjUhHuUTITT-IPTWIHTJHoS3HWSQHJSM"],["yTomxhoqxOpQwzpgwrptwtqZxOqwxbrRxorZyGrayTrWylqwy9qfzFqTzDpoykpOyZos"],["OJLuNvMJNvM8OJNXOwNaO8NXPTM8PTMJO6Lu"]],"LJ":[["XtUwXjUvVmVYOgXaOZXfOaXjOpXoQkX0QpX3OjerNdiZNIjVMwj8MdkVLxlBLBlgImm3Ihm0IlmgJFlBJljTJ6ipJ4iiJqimGUknDPt2DOuBDQuDDet_E1tMHjrsIKrUJMqwKCqPNFogOHn0PMm-P2mVQYlvRNkhRckGRvjTVPXlXjVDXuU1"]],"LA":[["gvWEaMYVYzYwYtY2YsY7Y-ZLZEZXZFZlZCZsWLehVtfXVGgWUThwRimYRjmdRxmcS0mBVllFWKk-WVk4WOkjWOkWWRkKW4jEY3fpY3fkY0fhX5fXX2fRZVeVaob5bYalbbambYa_a1d7bBeCb1ePb8eValfQagfWZjjnZUkGZFkbZEkiZJkkZtkVdmjBd1i-eFi-eKi6eKi2d-isd3igdxiQd0f5d3fxd3eWd6eOd6c8d9c0d9bieAbaeAaUeDaMeGYEeMX7grWPgxWI"]],"LC":[["p5VDoxVklMWwkfXCjxXZi-X8iXYdhdZdg6aNgObcfqczfUeBfOelfOflfRf3fbgYflguf3hJgHhZgphvhNh7hfh_iZh_jMh2jthtm5gknQgZoIdloIddoGdboCdcnkd2mxeYl6ezlEe_kce_j3e2jiepjOeVjHeJi-dzi4dYi4c2i-cSjQbZjoarj4aQkoZXlCZAljYqmFYYmsYMm7YJnsYJoOYTodYcowYuo3YrpoV9p7VJ"]],"LK":[["0VTN0JTPzITvymT5xIUet1YYtsYftqYWugVNuvUmvET_vCT9u8T-t_UYrVVQrNVWrNVarjVwrpWArpWNrPXjrIYFqHbZpfdto8fbo4fxovgEoZgmobgsojgso_gfrwfgsGfcsRfWsRfSsIfLsBe-r-eyr-eosxbos3bbs7bYuBcsvoezvqe_vWfavVffvXfhwUfgwjfj1zhe35iU4BiU4AiPwCaTvOZjvCZku_ZhvAZd0VTX0XTS"]],"plate":[["2DS81rSr1hSW1QSO0TScxTTawtTUv2TatoS7tYS6s_TFsTTOkAWEjzWDjxV9j5V1niTCnnS2niSnnYSgnISeiYUZgqU4fCVdeqVed3VtdaWCXyX9XpX9XlX1XtXoa1T-a0TsaZTYaRS_aHS4Z3S2U4UWM7WnJnXoJeXxJbX9JgYJJtYSOrZwO1Z4OramMPinL7jPL0jVLsjULqjJMRhfMVhMMQhAMBgzL7gcLtgTLggTIih-FkjvFXj7BgvqBjv3BswAB_wGCJwYCYwhCrweM5qqNEqwNBq8LQsiLOsyLZtALmtDMUtAaIrBaUrDaVrLZPr2ZKr-ZIsKZPsYZvssaBszaVs0bSstbhsobrsfbzsJb_qbcKqNeRqAehp7ghpxhDpqhMpxhPqBhZsXhkslh4soidsQmuo3nJovn0orn5o0nxpDnzpTn_pdoPpfp0odqAoeqEokqBosmnsBmisNmnscmxsjnBslweoAxsnC0Lmi0imY0pmH0ml-0dl1yllKyalByckvyzjlz7ij0Yim6JkU6ZkV6qkM6vkA6tj36jjo4MhG20fj27fU5cdQ5hdE5cc15Ocs5Bcs1xdl1idjzAblxYaEw9Zmw_Zb2CTW2GTL"]],"ribbon":[["MDslOfpWTUnPznh_xvlL0Ol4v0mxhwpNbMqP"]],"mic":[["eDJ5dYKDc-KRcmKpcaK5cOLQcILocIOecCOmbwOibXOlbNOpbEOza9PEa9QWbGQpbbQ7bcR7bkSUbzSwcaTVcuTfdKTndQTtdQW4dTW-dZXBfOXBfUW-fXW4fXTtfdTngKTYgfTIgrS8hASdhMR6hMQ7hkQmhpQdhqPBhkO0hVOmhGOiglOmgfOhgfLlgWLIgKKyfsKUfYKGenJ5"]],"crest":[["hMpPf3pxfwpxeopOdbp0dUp0cIpZb-pZcarCbxr5bwsCcas8cStsc-uqdFuudwu4elvSesvSfeu4gMulhEtnhFtjg6s8hhsChhr9hdrzhGrQhArBhDq1hDqlhGqdhGqNhJqFhJp1hMpthMpdhPpV"]],"star":[["ePCBeHCDeACKd6CWdxEUdrFKdlFodgFudVF1cWGKcMGUcIGgcMGrcVG0dLHCdiHQdoHcdxIQdxIcd6JMd7JkeAJteHJ0eYJ2egJ0enJtevJcewJAe2Iie2IWe_HffFHRfMHKfcHCgVG0geGrgiGfgeGUgUGKfWF3fEFpe_Fde5EyesCTenCKegCD"]],"arch":[["uvTdugSwtZQjsiPPr-Ofq_NWqZMwpRLxoPK-mlJ-ljJej1IyjFIjhqINgjIBfkH7dzH4djH7c0H7aoIRZgIjYFJBW1JkVGKfTFL9RuNNQaOtPqPxPFQvOZSDNtTuNdUrNgUxNrU1QWVjQjViQnVdQ1UqRKT0RZTXRhTRSJTUSqTPTPS5TlSdTxR9TyRVTtRBTXQXTdQLTvP3T6P2UTQLUoQVVSQaVrQXWEQNWYP_WnPtW2PSW7OxW3OKWjNlWkNeWqNXW4NVXYOBX9OXYeOcZFOYZtOBZ8NvaJNZaPNFaQMqaOMUaHL6aNLyazLlbqLZdALNdsLNd8LKfhLNgSLTiALpiiL0inL6inMBihMVigMwinNWi0NsjDN-jXOMjwOWkSOZkzOUlYN-lyNcl-NbmDNgmENml0OMlyO4l5PRmNPxmfQAm1QNnbQUn9QRoWQHorP5o4P6pQQUpPQdpBQ9o-RWpAR1pNSVphStqBTBqaTIrCTKrLTWrpUfrvUnsCUkumTpusTl"]]};
+    const GLYPH = {"究":[["rjpQtoreuFrsudrhwEqIxhoryineyum9ymmmyNmZxFmHtykEqFiUpxiXpuijq5mQq8moqunMqDnYmunYmTnUmAnIlzm0lvmZlygSl8gEmTf9s0f-ttgNuVg6vkjVv0jiwAjSwJhJwVggxafoxufOx7eMxvdJxMcXwMbzupbbribLljbJjqbPiUbhhacCg3c0gld9gffjgfmZgbm0gOnIf7nUfgnYdQnYcinKcLmfbYj3aPhgYxfaW-dmU0cCSQasPVZkMAYqLZYkLIYnK-YwLLZGOubARKczTFeyUjhAVojiWUmWWNnAV5nSVYnYShnYR-nRRpm8RPkfQoi4PvhmOogrN1gUM8gNL2gZK4g9KNh3J_jEKIj9KkkyLQlfNXm3OfoCPXpeQEr2QOr-QgrxQyrLRNpoRko9SSovarovbOo2bjpLbqpubbt_bnuocLu1gLt6hUtih_tOiOs9iJsxhUsChJrXhNpThapAhtoziIovqYovrBo3"],["juVwkbWslkX-l-YMmWYDn6W7pSVwqPUxqeUQqXT6peTMpPS4pKShpNJvpWJhpqJau4JYvaJiv0J8wdLexuO-x-PMyKO6yQONyWKjyhJ7zfI-zyIiz_HazyGWzLFfyKE0wrEVuqECsHD8opD8mzEDleEXkmE7kEFxj0HAjuIujuS2jqTRjeTkjKTxivT1ehT1d1TodcS_ciQNbRNpZpLVXqJQVNHaSOFyOrEYKmDMJ_DGJkDPJzDmNPFTPsGzRzIdTjKQVaM2WzPsXxTCXtTXXgToW1T1TyT1Q0TrNUTUMwTeMYT7MMUTMDU3MSVUM8VbRxVMXKVMXtVTYCVnYJWIYMXcYIZkX6bqYBcJYVcaY2cde2b8febtfvbSfga3ekaQeVZmeDWCeJVkecVSe8VMigVMjMVV"]],"研":[["0daH0TZsz6ZczSZXuyZXuXZTuEZGt3YztzYYtzPtuIFKuBEnttELs_DtsCDUq6DDpoC9pCDCokDPoRDioLD5olLLosQFosYYooYzocZGoIZTntZXlOZXkrZQkWY7kPYYkDVXjrSjjHP-iRNhhELLfeI6deGya-E3YADJXXC4XBC9XKDXZkF4bOICciKUdgMuebQOfAUGfRYYfKY7e1ZQeSZXdxZXb2Y_bWZIayZxaiZkaUZFaQYbaQUralKOadJoaEJPZRI1YQIeXNINWRIHVwINVbIfVSI9VeKXVaK7VOLOU6LbUfLfSkLfSJLbR2LORpK7RlKgRuIBRrHWRZG2QxGYP8F-O8FuNyFoNUFsM8F6MsGOMnGkM4LANCP2NCS_M6ToMkT1MNTuKIRNJkQvJMQvJDREJHRXKzVUMHZWNPd1OLizO6oXOzo3OfpKN-pQNRpQMIpHKyo1KQo_J2pcJkqPJzquKdq2PVqnUlqnVQqxVzrOXztvYMt2Y2tkb5q_cdqodHqhq_qhrqqrsKrIuLuAumuRu_uHwos0yErfzAqbzPp3y9pZykpOuypKuXpGuEo6t3omtzoLt0a-t5aut_auvBcpwCeSwbekw4eVxsdmzkbi0Pao","eSauetayfAa-fNbSfRbtfRoLfNomfAo6etpGeSpKb6pLbqpQVVpQUmpCUQoXTNjRRxeYRodrRrddSPdNUQdKU9dTVeduXBfcXZfmXwfeZLehaadgbVcmbkcIbdbybJbhaQbGb1a3","lOauntauoIayoca-oobSosbtosoLooomoco6oIpGntpKlOpKkzpGkgo6kTomkPoLkPbtkTbSkga-kzay","SkMzUfMzU6M3VONEVaNXVeNyVea0VabPVObiU6bvUfbzSkbzSJbvR2biRpbPRla0RlNyRpNXR2NESJM3"]],"会":[["XKKaXZKAYDJ2mcKmnEK0nSLQnGL0lSOYjDRMi7RfjARmjNRoj6RfmjQjo3Peq0OQsdM9twLpuuKSvYI9vyHqv6GbvtFBvHD5uNDKtGC6sRDCrXDbq4D0qkEdp4Gfo4IoofJFn_JPeQG5RrEIRHD8QgDYQCDMPnDYPPD2NFITM8I0NKJSNyJeTRJqT-J6UZKdV8PLXKT1W8UZWRUlTaUlQcUbM8UEMYUOMAUrLrVkL6WEMkWLRcV8omV8pTWGp0WjsHZmslZ4tAZttyZMwHXXxsV2x-VSxsU0xRUpwwUle8UleOUaduT7aoPQXcLB"],["gKqzf1qsdyoAbulvZTjgWjhUSleoOfcWKRafJmaUJSacJda0NhdyQ-g3UMkQW-nyYhqHZvsUa5u4bTvGb2vEh_teiitMivsuioseiUsTh3r2htrah2rCj9o8mfnBpclRsojvv4iezMhez4hM0Fg3z3giyMfgxRegwidTvubgvQbVuvberydOpCfTmfhskOkViUnKgeqp"],["alcyX4coUxcRUNcbT1c4TpdQTgd0TveQUZeYZOeJg3eJhieTiCewkJhmkkh2k-hslthNn3ffpTeDpidipWdEo-c2oacy"]],"メ":[["oygmn5fXmZcrk5aQktZpk0ZRnHW8okVApPTxpoSopxRlphQIoyO-nwOOmoN-ldOPkYPCjXQWiXSMhhT-hNUXg0UfggUZdMRNZ-OmWgMSStKMOgIPJ5GbJYGVJIGZJDGkJNG5JqHONuJjRfMJU8PCYFSGa6VSdcYkdrZOdmZldWZ7bOb6Y3dqVdfoU-gAU0gTU6gcVMgfWUgTa6e0fIc7fscvgIc4gfdTh6f7jAiRj0kgj6lFjulxjLmZhQnghJnthYn6iFoFkGoOlsoFm0nnoCm3pMl7qJk6qyj8q_jHquiY"]],"ア":[["v0kbvtkFvZj0uUjQsDicqXhplUeviQdJh8c1f7XxeJT4b8QMZSMtXEKVUqIRSFGgO3E2OlEyOaE2OWFBOgFQRoITUCLKWLOQYARaZhUeasXabjaFcDcRcOeAb-fKbOgGaHgzYzhSYkhhYuhxZLiCZ7iSbQimcjiseFiifqiFhJhZiqgQi-gKjTgPjogflji0nGlInjmAntmlndm8munDk-m8jBmod3lUbIkYVnh_UrhvTvhqS0h2RuiYQkjQPekYOhluN1nMNpoFNvokOBovP8n5RgniTdnbVcngaHoFjkpol4qJoYrDpHrLprrAqSqnsJpEt_nKvAl8vnlB"]],"ャ":[["s9a3s4aesraNqXZSn9XrjvVGgfTXgUTagQTjgXTvjaW4klYWlgZsmNa9mTbSmMbgl4bkjYa4enZRd_Yxd6YAekVXhsKph_JSiFINh5G9hVGIgkFpfvFferFtduGWdCHTcvIZcTMzboRiauWmafXKZ-XWZgXQXxWdUlUuT-UjTRUfSeUrRgVOQiWCPtXCPJYJO9ZRPBZ1PMaBP_ZdQ7ZFR3Y_THZEUtZUY8aTZcaiZra7ZpbeZQc-YtekYHfwXegmWshJVAhgU6htVGiIVsioWcjDXKjQY_jZa0jRcRi4cxiidEiAdKhSc5fMc8dmdHcUdRb0dkbleAbniccwlRdul4eEnLfEnkfOoffBpqeaq4dhr8cistbl"]],"チ":[["xUbAxHaOwfZwvcZmm4apk7aziUa3h1awhgabhVZ4gxWxf2T4ekROc9Oza-MmYJKLVBIKRmGiN4FTNXFNNHFPNCFWNKFkQ4H4T1KLWWMtYbPeaGSebVVtcLZacGZyb5aCbkaLbJaKYxZsWsZKSPXkRHXZPdXqNkYbMRZWK_awJwcpJedOJYdrJhd6NjciO4cRQOcLSycXW9c8bndZcUdqcjePcefscOg7bzh8bTiZaiidW0hyTYhTQQg-Nag0NBg4M5hGNAhTRJiUUmjZXwkoail_c9nYe_o1fepWfpp3fjqMe5q5fKrLf7rRhTrJi4qwk_p6m2o0nyn_oXnKojmWoVl8nrlpkIlGg0j9gQjsgEjWgJjGhYiIiFhRiUgNiNfWh5eViOeIipeDlweVnVelqOfeqwfjr5fXtVeyu1d8wIc8wycRxMbn"]],"ニ":[["RfNFQLNXOwOONOPqMcQsL3R2LgS9LZT7LfUkLuUxNLTsOGTQPVS5QuSpSGSkVnS4kkUlmqU8o5VypQV2qiVqsQVGuEUQvoTMwcSbw7RqxFQ4w_QJwsPiwDPJu7PAtvPFnmQBlaQIj7QGfxPyakPOW0OlStNU"],["WybhVpbpUqcCTscwSnd3SCeoRofdRYgORTg3RXhJRihPS4ghT-gOWagBZWgOd9hDi6iRkeidlkiVmxh-n8hZo8gqpof0p3e8preApIdaoOdHm6dBjudHhVdAemcqX6bn"]],"カ":[["vNfXvAewuIdrtmcztVb8sJWHrmT-qoRBpWNyoULrnMJ_mAIskxHzjiHQiUHFhaHNgkHkf8IKfvI6fqK8fRL6eVM_bcP1bVQFbhQRcIQCeeOofuOAg2Nmh8NdimNljQN8j3OikYPVl1Sem8VmnsYeoKa3odduoSeLnzeVhMdrgidcgKc1eRYBb5TaarRlZKPxXUOAURLgREJVO9IGNAHFLNGSKmGJKXGSKgGgOBJSQyLvTOONVXQyXNTkYwWjZ0ZGaxb2ascKafcXaKccZvcaW4bqUcasUBaoTCaxSGbLRMb4P-dLPAenOQgIOKgiOOgwOZg0Q4f9SIfpTbfeU9faX4febDfpbtf6cFglcgjMcplXchmrcInsbXogZLprZFp6ZYqTaQqobaq3cgq8eIq0f1qbhbp1ivpGjnoRj6nbjxmyipkziWkFhnhnhkhPhog6hzgsiGgligglmKhSnmhxpgjGqAjQqrjDrwiduIguu8f6"]],"ル":[["d0OldHPrcsQpcjRfcpSJdGTpdWVDdofFdggsdHh2cbi2bsjaa6j3bHkLbtkeckksdikwepkogBkShbjuioi8jciBjug9jigBiOc2hwa3hQXKhKT2hVTph_TyknU4mgV3oqXIrGYttuakwccuz1fq0Of10Ufs0LfPxnbZvjYwtkWoqdT0jKOBh7NJgrM2frNCeuNn"],["IWH-IdIRLpLVOMOZQcRxSRVWTmZCUcc1UoeeUcfxT3g3S5hwSDiUSLigSiiqTIiyT7i1U-iwV8igXhh6YyhSZwgmadf7a3fSbAetaxd6ZycQYJXcWyUbVKRxTZPeRiNgPnL3MhJyJJH7IoHvIaHz"]],"パ":[["HpN1H1OGMBQ8PSTsRMVmS0XbUIZMVHayVscDV5dBVwdqVUeNTgfRTXfdThfyT9gEUsgTWAgjXQgoYkgdZ3f9bJfIcPeKc5dMdHcOdBbmcwbCb6Z-YyWlWGUOTKSGP7QSMbO1IoNvH7NpHuNs"],["p6VpoYYSmxallBcjjEeMgkfxgcgBgggKgugNhPgHlDe3o4dKrTb0tbaVvSYtwsXAxjVRx1TgxlSBw0QwvvP5ugPntpPzs1QYsERV"],["qtk_q2mLrSnOsAoKs7o3t-pTvKpcwUpTxXo3ySoKy_nOzbmLzkk_zbj2y_i0yQh5xVhKwTguvKgluAgus9hKsBh5rSi0q2j2","yHk_x5mKxQnJwSn0vKoCt_n0tAnJsVmKsHk_sVj3tAi6t_iQvKiCwSiQxQi7x5j4"]],"ン":[["PYQUPbRrPlSgP2SzQESpRTQ4R5QWSoP5TePlUWPeVVPnWpQEYSQzaQR2cfTLe9U0hoWwkhY_okcasugUxYlExplLx1k_xdkJtxerqBZvmNVWiYRielORY0KOXJIsWRIfVAIvTpJeSUKjRHL2QMNKPqOW"],["UxiOS-kIRplIQTlyOUmNOHmZOSmmOymwPnm3SknAUtm6WumoYemIZ1laaxkkbijkcDiccOhScBgGbbfCageTZXeDYfeMXqemW5fO"]],"ジ":[["TRHXR4JJQ2LGQMNOP5PhP7QQQCQsQOQ1QcQuRWPnSHPCTDOsUKOlVPOrWUO9a4Q0fWTOjwWLnEYzqeb0t9fRyDjkyWjuyhjqyljfyQimvxejs9atp0XEmWTohbPdcXL2WiIZU-G_UWGwT0G6"],["ZIhGXOjZWYkSVjk_UflsTomJR9moR3m0SKnLTCnbVYnnXwneZ5nCbymTc8lkdxkseQjrebigePhddsgkc4f8b5fvbEf2aSgNZmgq"],["RQaAQYazPMbqOWcIMUcsMPc4MadIM6dXNvdmPMd3Qjd9SldzUcdWWGcmXbblYNaXYeY8YQX2XoW-WuWaVtWOU-WUUQWmTnXC"],["nzkznAmZmMntlQo2kGp9jEqzjRq8j3q_lcq2nWqbpVpsrFoor_nusimssulgsikar-jrrLjQqSjHpQjTobj3"],["sjrGrmsNqltEoAujn2uvoHu8o7vEqSvHsQu_uEunvst_w_tHxwsAyBqqx2pqxXo4wpoYv0oOvIoUugomt9pC"]],"ー":[["NgUrMhVoLqW6LCYQK1ZdK8aSLQbYLjcDL4cdMPcmMoccNla8OaaSPeZ7QTZ0S_Zvmga2r-bDuQa6wMaexLZ_xxZUx-Yex1XvxZXFwqWivIV8tMVtl-Vvd6VkbEVaVyU6SYUTPtTpOwT4"]]}, HEAD = {"run":[["E",0],["v",649],["e",1216],["n",1738],["t",2333],["A",2962],["r",3766],["c",4258],["h",4764],["i",5375],["v",5720],["e",6286]],"width":6798,"glyph":{"E":[["EwHCEwHdI2HdQ0pxMspxMsqMoiqMmSgll2gllsi_lDlLkWmejdnliWohhBpNfgpodxpxZXpxVkZcW4ZcYPZoZqaObFbIcbcTdndremfLfAfLcMTCbyTCbfUja9V-aNXMZQYKYJYzW4ZAVeZARaHdVnHdXrHmZmICbXIwc_JuedK6fyMUhfOyi2RljSRlg2HC"]],"v":[["SGGkP_GvOJHRNHH0MTIjLrJcLTKgLOLwLcNLOmaTOubQOlbuOHb4NsbzNMbnMnbPL-aqLRZzKiYpJuXJI4VQIfVYJzYMKjZfLaaqMYbpNfcZOwc4QMdCRrc5S7ceT9bxUva3VNZ3VWYwVQXoShLoSIJdSGIcSTH0SvHhTdHaVCHpWuIYYbJgaHK9btMsdJOpeYQvfVS6f8VHgIXQgAYpfmZ7f0YbfrXUfSWVenVddwUycxUZbqUQabUYZXUyYgVcX2WVXdXZXUYoXdZzX3a2YibwZbcdaec4bqdBdHc0eVcNfTbRgAaGgaYugkXQgWVEfuSzevQhdcOTb5MOaIKYYPIzWOHmUKG0"]],"e":[["QEGkOYGrM5HBLnHlKiIWJqJQI-KTIUMGIGOEINQBIlR6JNTvKiWSMTYiNsZ2PNa9Q4b3SqciUgc7WcdEYuc5aocYcMbhdVaaeAZKePXweAWMdSUycGTiadScYWRiVyQ1TFQXQCQEPUNAPCLQO8JyPAI5POIOPlHwQWHVRWHMS-HYUpH6WVIyX_J_ZlLgbENWbbNGaJLiYrKAW9IpU-HiTfHAR2Gr","QIQcRLQxSMRTTfSTUsTiVwU7WqWYXaX2X-ZNYUaaYbbWYYb2YOcQX8ciXfcoWicXVkbnUlacToY7SsXKR0VO"]],"n":[["ZOGkX8GsW5HDWEHqVdIdVGJaU-KgVHLsVYM2YeXqYvY8Y1Z5YvaiYea6YCbCXma6XFakWdZ_VaYvUTXGTKVESDSuRLQjQaOOOgHCHUHCM2cLJkcLJkcmUQcmRaSATIVwUQXtVeZeWxa8YKcFZmczbGdCcSc8dScpeIcJezbdfSaofkZpfqX8fSWAbrJZbnI8bwIWcMIKc_IWd2I4exJyftLDgpMrhkOqh_OghKMugTLLfaJ4eAIYciHWa8Gx"]],"t":[["N1GkMEGsKvHFJyHrJJIaIyJQIrKGIuKyJQNENQcLIycLIycmNXcmOlhSVyhSUgcmY4cmY4cLUZcLPOI2PJINPVHrP6HgQdHkRHHyR3IMSsI0TkJvUgLBVdMsWaOyW1OrVpMKUbKHTHIjRoHcQgG9PPGq"]],"A":[["EwHCEwHdJCHddeq5hQq5lqHdpAHdpAHCXSHCXSHdcpHdbhSUPySUJgHdPEHdPEHC","beSuZvjlQASu"]],"r":[["HSHCMucLI8cLI8cmTwcmRqUHSPVoTHXkUIZWVQa3WgcCX4cyZadCapc6bvcicqb4dYbBd0aAd9Yzd1XqdcWpczVxb9VFa-UrZ2UiYxUqX0VBW_VoWWWbV9XWV0YaV9ZeWWaZXAbKX3bwY0cGZ6cObOcEcXbmbhcKaicgZYcoX7cYWnboVaaeUVY-TXXPSgVVRGRUQXO4OcHC"]],"c":[["QGGkOTGsMuHDLWHpKMIfJSJiIoKxIPMMIHNyIPPmIoRaJRTNKqVzMeYJN5ZiPeauRLbuS_ceU3c6W1dEY4c4aqcScIbZdPaRd8Y-eKXleCWedqVhdBUscMUDbQTraNTjYyTwXiUZW4VDWfV6WXW-WfX_W3Y4XeZqYRaQZMamaNaubHaocAaWcqaBdOZkc8Z-cCa8a6bsZscKYecUXTcLWNbvVLbBTxZgSiXmRfVZQmTCP5QoPYOSPEMJO9KWPIJAPpIDQeHfRiHSTdHhVRILW-JLYhKcZ6L2bINWbeNGaMLiYtKAW_IpU_HiTgHAR4Gr"]],"h":[["HQHCQipxNApxNAqMX6qMRaR4TMVyUTXvVhZeW0a9YNcFZpczbJdCcUc8dVcpeKcJe1bdfTaofmZqfrX9fUWAbuJZbqI8b0IWcRIKdCIWd4I4ezJyfwLDgsMrhnOqiCOghNMugWLLfdJ4eDIYckHWa_GxZRGkYBGsW-HDWIHqVhIeVJJaVCKeVKLqYEWAYxY_Y2Z7YxajYga5YDbAXoa5XHajWfZ_VdYwUWXITNVHSGSyRNQiQaOHOiHC"]],"i":[["NFGkLmGrKbG-JlHfI_ILIpJAIiJ-IrLZNKcLJ6cLJ6cmUZcmPIJFPBIVPJH7PiHxQJH5Q4IRRwJASxKQTgLZUTM3VJOqVjOhUZMITOKKR9ImQkHePhG-OXGq"],["SzhhRlhrQfiKPli5O4j1Ock6OTmEOcnOO4oTPlpPQfp-RlqcSzqmUBqcVHp-WDpPWwoTXNnOXWmEXNk6Wwj1WDi5VHiKUBhr"]]}};
+    const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const unpack = (s, f) => { const at = i => B64.indexOf(s[i]) * 64 + B64.indexOf(s[i + 1]), list = []; for (let i = 0; i < s.length; i += 4) list.push(f(at(i), at(i + 2))); return list; };
+    const shapeFrom = (parts, f) => { const [outer, ...holes] = parts.map(p => unpack(p, f)), s = new THREE.Shape(outer); s.holes = holes.map(h => new THREE.Path(h)); return s; };
+    // 宝石のカット面のように，場所ごとに少しずつ傾いた法線を描いた画像
+    const cutNormals = (w, h, cell, tilt, seed) => {
+      const c = sheet(w, h), g = c.getContext("2d"), r = random(seed), cols = Math.ceil(w / cell) + 1, rows = Math.ceil(h / cell) + 1, pts = [];
+      for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) pts.push([(i - .5 + (r() - .5) * .8) * cell, (j - .5 + (r() - .5) * .8) * cell]);
+      const tri = (...t) => {
+        const a = r() * 6.283, k = Math.sqrt(r()) * tilt, n = [Math.cos(a) * k, Math.sin(a) * k];
+        g.fillStyle = g.strokeStyle = `rgb(${128 + n[0] * 127 | 0},${128 + n[1] * 127 | 0},${128 + Math.sqrt(1 - n[0] ** 2 - n[1] ** 2) * 127 | 0})`;
+        g.beginPath(); t.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); g.stroke();
+      };
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const at = (x, y) => pts[y * (cols + 1) + x], a = at(i, j), b = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1);
+        if (r() < .5) { tri(a, b, d); tri(b, e, d); } else { tri(a, b, e); tri(a, e, d); }
+      }
+      return texture(c, false);
+    };
+    const logo = new Group(), logoBody = new Group(), islands = [];
+    logo.add(logoBody);
+    {
+      const map = texture(logoSheet), cut = cutNormals(1254, 1056, 74, .2, 5);
+      for (const t of [map, cut]) { t.repeat.set(1 / 1254, 1 / 1056); t.offset.set(.5, .5); }
+      const enamel = new THREE.MeshPhysicalMaterial({ map, roughness: .42, clearcoat: .9, clearcoatRoughness: .08, envMap: neutral, envMapIntensity: .7 });
+      const ruby = new THREE.MeshPhysicalMaterial({ map, roughness: .34, clearcoat: 1, clearcoatRoughness: .05, clearcoatNormalMap: cut, envMap: neutral, envMapIntensity: .95 });
+      shiny.push(enamel, ruby);
+      const at = (x, y) => new Vector2((x - 60) / 3 - 627, 528 - (y - 60) / 3);
+      // [名前, 下の高さ, 上の高さ, 面取り, 外へ広げる量, 縁の素材, 面の素材]
+      for (const [name, z0, z1, bevel, grow, rim, face] of [
+        ["base", -46, 0, 6, -6, GOLD, enamel], ["arch", -4, 15, 3, -3, GOLD, enamel], ["star", -4, 30, 5, -5, SILVER, ruby], ["mic", -4, 46, 5, -4, SILVER, enamel],
+        ["plate", -4, 26, 4, -4, GOLD, enamel], ["ribbon", 20, 42, 3, -3, GOLD, enamel], ["crest", -4, 62, 5, -3, GOLD, enamel],
+        ["LJ", 20, 74, 8, 0, SILVER, ruby], ["LA", 20, 74, 8, 0, SILVER, ruby], ["LC", 20, 74, 8, 0, SILVER, ruby], ["LK", 20, 74, 8, 0, SILVER, ruby],
+      ]) (LOGO[name] || []).forEach((parts, i) => {
+        const g = new THREE.ExtrudeGeometry(shapeFrom(parts, at), { depth: z1 - z0 - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: Math.max(bevel, .1), bevelOffset: grow, bevelSegments: 2, curveSegments: 1 });
+        g.translate(0, 0, z0 + bevel);
+        const m = new Mesh(g, [face, rim]);
+        m.castShadow = m.receiveShadow = true;
+        if (name === "base" && i) {        // まわりの小さな星は，本体から離して浮かせる
+          g.computeBoundingBox();
+          const c = g.boundingBox.getCenter(V(0, 0, 0));
+          g.translate(-c.x, -c.y, -c.z);
+          m.position.set(c.x, c.y, 10 + i * 14);
+          m.userData = { z: 10 + i * 14, phase: i * 1.7 };
+          islands.push(m);
+        }
+        logoBody.add(m);
+      });
+    }
+    scene.add(logo);
+    await breathe();
+
+    /* ── 題字：明朝体の輪郭を押し出した立体文字。乳白の面，金の面取り，深紅の胴の 3 段 ── */
+    const title = new Group(), titleGlyphs = [], heading = new Group();
+    {
+      const pearl = white(new THREE.MeshPhysicalMaterial({ color: 0xfff6ef, roughness: .34, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: .75, emissive: 0xffeee6, emissiveIntensity: .2 }));
+      const sweep = (from, to, ...stops) => { const c = sheet(4, 128), g = c.getContext("2d"), l = g.createLinearGradient(0, 128, 0, 0); stops.forEach(([at, tone]) => l.addColorStop(at, tone)); g.fillStyle = l; g.fillRect(0, 0, 4, 128); const t = texture(c); t.repeat.set(1, 1 / (to - from)); t.offset.set(0, -from / (to - from)); return t; };
+      pearl.map = pearl.emissiveMap = sweep(-.42, .44, [0, "#ffb98a"], [.3, "#ffe3cc"], [.55, "#ffffff"], [1, "#fff4ec"]);
+      const gilt = white(new THREE.MeshPhysicalMaterial({ map: sweep(-.02, .74, [0, "#b9711a"], [.34, "#ffd98a"], [.5, "#fff3cf"], [.54, "#e09a34"], [.8, "#ffcf73"], [1, "#fff0c4"]), metalness: 1, roughness: .26, envMapIntensity: 1.25, clearcoat: .6, clearcoatRoughness: .1 }));
+      const garnet = new THREE.MeshPhysicalMaterial({ color: 0xb00024, metalness: .75, roughness: .3, clearcoat: 1, clearcoatRoughness: .1, emissive: 0x3c0010, emissiveIntensity: .5 });
+      const block = (shapes, z0, z1, bevel, grow, materials) => { const g = new THREE.ExtrudeGeometry(shapes, { depth: z1 - z0 - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: Math.max(bevel * .9, .001), bevelOffset: grow, bevelSegments: 2, curveSegments: 1 }); g.translate(0, 0, z0 + bevel); return [g, materials]; };
+      const letters = (table, ox, oy, make) => Object.fromEntries(Object.entries(table).map(([ch, parts]) => [ch, make(parts.map(p => shapeFrom(p, (x, y) => new Vector2((x - 450) / 3000 - ox, (y - 450) / 3000 - oy))))]));
+      const assemble = pieces => { const o = new Group(); for (const [g, m] of pieces) o.add(new Mesh(g, m)); return o; };
+      const kana = letters(GLYPH, .5, .38, shapes => [block(shapes, -.1, 0, .026, -.004, [pearl, GOLD]), block(shapes, -.46, -.08, .012, .022, [garnet, garnet])]);
+      for (const line of document.querySelectorAll(".hero-name span")) [...line.textContent].forEach((ch, i) => {
+        if (!kana[ch]) return;
+        const m = assemble(kana[ch]);
+        m.userData = { line, i, order: titleGlyphs.length };
+        titleGlyphs.push(m); title.add(m);
+      });
+      // 見出し「Event Archive」：金の面と，紫の胴
+      const plum = new THREE.MeshPhysicalMaterial({ color: 0x5a16c8, metalness: .8, roughness: .28, clearcoat: 1, clearcoatRoughness: .1, emissive: 0x14043a, emissiveIntensity: .6 });
+      const roman = letters(HEAD.glyph, 0, 0, shapes => [block(shapes, -.09, 0, .02, .004, [gilt, GOLD]), block(shapes, -.3, -.07, .01, .022, [plum, plum])]);
+      for (const [ch, x] of HEAD.run) { const m = assemble(roman[ch]); m.position.set((x - HEAD.width / 2) / 1000, -.33, 0); heading.add(m); }
+    }
+    scene.add(title, heading);
+
+    /* ── 回るカードの輪と，まわりを舞うカード ── */
+    const orbit = new Group(), ring = new Group(), ringCards = [];
+    orbit.add(ring); scene.add(orbit);
+    {
+      const order = ["spade", "heart", "club", "diamond"], deck = [];
+      for (let n = 0; n < 4; n++) { deck.push(courts[order[n]], photoFaces[n], guestFaces[n]); photos[n].instead = courts[order[(n + 2) % 4]]; }
+      deck.push(guestFaces[4]);
+      deck.forEach((front, n) => {
+        const holder = new Group(), m = card(front, Object.values(backs)[n % 3]);
+        holder.rotation.y = n * Math.PI * 2 / deck.length;
+        holder.add(m); ring.add(holder); ringCards.push(m);
+      });
+    }
+    // 手前でぼけるカード：絵をあらかじめぼかしておく
+    const blurred = (source, radius) => {
+      const src = source.map ? source.map.image : source, w = 200, h = 280, pad = 40, c = sheet(w + pad * 2, h + pad * 2), g = c.getContext("2d");
+      roundRect(g, pad, pad, w, h, 13); g.save(); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(src, pad, pad, w, h); g.restore();
+      const img = g.getImageData(0, 0, c.width, c.height), a = new Float32Array(img.data.length), n = c.width, m = c.height;
+      for (let i = 0; i < a.length; i += 4) { const k = img.data[i + 3] / 255; a[i] = img.data[i] * k; a[i + 1] = img.data[i + 1] * k; a[i + 2] = img.data[i + 2] * k; a[i + 3] = img.data[i + 3]; }
+      const pass = (step, count, lines, stride) => {
+        const line = new Float32Array(count);
+        for (let l = 0; l < lines; l++) for (let ch = 0; ch < 4; ch++) {
+          const o = l * stride * 4 + ch; let sum = 0;
+          for (let i = 0; i < count; i++) line[i] = a[o + i * step * 4];
+          for (let i = -radius; i < count; i++) { sum += (line[i + radius] || 0) - (line[i - radius - 1] || 0); if (i >= 0) a[o + i * step * 4] = sum / (radius * 2 + 1); }
+        }
+      };
+      for (let k = 0; k < 3; k++) { pass(1, n, m, n); pass(n, m, n, 1); }
+      const data = new Uint8Array(a.length); for (let i = 0; i < a.length; i += 4) { const k = Math.max(1, a[i + 3]) / 255; for (let j = 0; j < 3; j++) data[i + j] = Math.min(255, a[i + j] / k); data[i + 3] = a[i + 3]; }
+      const t = new THREE.DataTexture(data, n, m); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = true; t.needsUpdate = true;
+      return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
+    };
+    const loose = [
+      // x, y は舞台に対する割合。unit はカードの大きさ
+      { x: .045, y: .56, z: 330, unit: 1.2, suit: "heart", back: "ruby", blur: 5, axis: V(1, .6, .2), speed: .33, phase: 2.5 },
+      { x: .945, y: .33, z: 70, unit: .8, suit: "spade", back: "sapphire", axis: V(.3, 1, .5), speed: .42, phase: .4 },
+      { x: .94, y: .9, z: 380, unit: 1.15, suit: "diamond", back: "violet", blur: 6, axis: V(.7, -1, .3), speed: .27, phase: 5.2, over: true },
+      { x: .14, y: .1, z: 30, unit: .74, suit: "club", back: "violet", axis: V(-.4, 1, .8), speed: .37, phase: 3.6 },
+    ].map(o => {
+      o.axis.normalize();
+      if (o.blur) {
+        const g = new THREE.PlaneGeometry(14, 18), front = blurred(courts[o.suit], o.blur), rear = blurred(backs[o.back][0], o.blur), plain = sheet(20, 28), p = plain.getContext("2d");
+        p.fillStyle = o.back === "violet" ? "#8fd420" : "#c98a2e"; p.fillRect(0, 0, 20, 28);
+        const rim = blurred(plain, o.blur); rim.side = THREE.DoubleSide; rear.side = THREE.BackSide;
+        o.mesh = new Group();
+        [[rear, -.55, 0], [rim, -.4, 1], [rim, -.13, 1], [rim, .13, 1], [rim, .4, 1], [front, .55, 2]].forEach(([m, z, order]) => { const k = new Mesh(g, m); k.position.z = z; k.renderOrder = 6; k.userData.layer = z; o.mesh.add(k); });
+      } else o.mesh = card(courts[o.suit], backs[o.back]);
+      scene.add(o.mesh);
+      return o;
+    });
+    await breathe();
+
+    /* ── マークの形をした宝石 ── */
+    const jewelMaterial = absorb => new THREE.ShaderMaterial({
+      uniforms: { ...uniforms, uAbsorb: { value: new Vector3(...absorb) } },
+      vertexShader: `
+        attribute vec3 rim; attribute float edge; varying vec3 vP, vN, vEye, vRim; varying float vEdge; varying mat3 vTurn;
+        void main() { mat3 r = mat3(modelMatrix); float s2 = dot(r[0], r[0]); vTurn = r / sqrt(s2); vP = position; vN = normal; vRim = rim; vEdge = edge;
+          vEye = transpose(r) * (cameraPosition - modelMatrix[3].xyz) / s2; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: GEM_GLSL + `
+        uniform vec3 uAbsorb; varying vec3 vP, vN, vEye, vRim; varying float vEdge; varying mat3 vTurn;
+        void main() {
+          vec3 v = normalize(vP - vEye), n = normalize(vN);
+          float F = fresnel(-dot(v, n)), side = sign(vEye.z);
+          vec3 d = refract(v, n, 1. / 1.7), p = vP, body = vec3(0.), T = vec3(1.);
+          // 裏側のカット（放射状の面）で 2 回跳ね返って戻ってくる光
+          for (int i = 0; i < 3; i++) {
+            float t = clamp((.42 + side * p.z) / max(.25, abs(d.z)), .08, 1.1);
+            p += d * t; T *= exp(-uAbsorb * t);
+            float a = atan(p.y, p.x), seg = 6.2831853 / (i == 1 ? 16. : 12.), s = (floor(a / seg) + .5) * seg, k = mix(.45, 1.05, step(.42, length(p.xy)));
+            vec3 m = normalize(vec3(cos(s) * k, sin(s) * k, (i == 1 ? 1.2 : -1.) * side));
+            vec3 o = refract(d, -m, 1.7);
+            body += T * (dot(o, o) < .5 ? .1 : .5) * studio(vTurn * (dot(o, o) < .5 ? d : o), 1.6);
+            d = reflect(d, m);
+          }
+          body = body * .8 + T * studio(vTurn * refract(-v, -n, 1.7) , 2.) * .4;
+          vec3 col = body * (1. - F) + studio(vTurn * reflect(v, n), .6) * F * 1.1;
+          float px = fwidth(vEdge), bevel = 1. - smoothstep(.016 - px, .016 + px, vEdge);
+          vec3 bn = normalize(n + normalize(vRim + 1e-5) * .6);
+          col = mix(col, body * .6 + studio(vTurn * reflect(v, bn), 1.) * .3, bevel * .85);
+          gl_FragColor = vec4(col, 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    function jewel(suit, absorb, count = 28) {
+      const path = document.querySelector("#" + suit + " path"), total = path.getTotalLength(), ringAt = (scale, z, half) => Array.from({ length: count }, (_, i) => {
+        const at = k => { const q = path.getPointAtLength(((k % count + count) % count) / count * total); return V((q.x - 12) / 11, (12 - q.y) / 11, 0); };
+        const p = half ? at(i).add(at(i + 1)).multiplyScalar(.5) : at(i);
+        return V(p.x * scale, p.y * scale, z);
+      });
+      const tris = [];
+      for (const s of [1, -1]) {
+        const r0 = ringAt(1, .1 * s), r1 = ringAt(.84, .3 * s, true), r2 = ringAt(.6, .42 * s);
+        for (let i = 0; i < count; i++) {
+          const j = (i + 1) % count, k = (i + count - 1) % count;
+          tris.push([r0[i], r0[j], r1[i]], [r1[k], r0[i], r1[i]], [r1[k], r1[i], r2[i]], [r2[i], r1[i], r2[j]], [V(0, 0, .42 * s), r2[i], r2[j], true]);
+        }
+        if (s > 0) { const q0 = ringAt(1, -.1); for (let i = 0; i < count; i++) { const j = (i + 1) % count; tris.push([q0[i], q0[j], r0[j]], [q0[i], r0[j], r0[i]]); } }
+      }
+      const pos = [], nor = [], edge = [], rim = [];
+      for (const [a, b, c, table] of tris) {
+        const m = a.clone().add(b).add(c).divideScalar(3);
+        let n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(), t = [a, b, c];
+        if (table ? n.z * a.z < 0 : n.dot(V(m.x, m.y, m.z * 2.2)) < 0) { n.negate(); t = [a, c, b]; }
+        t.forEach((p, i) => {
+          const q = t[(i + 1) % 3], along = q.clone().sub(p).normalize(), foot = m.clone().sub(p); foot.addScaledVector(along, -foot.dot(along));
+          const far = foot.length() || 1; foot.divideScalar(-far);
+          const inner = table && !(Math.abs(p.x) + Math.abs(p.y) > 1e-6 && Math.abs(q.x) + Math.abs(q.y) > 1e-6);
+          for (const [u, e] of [[m, inner ? 9 : far], [p, inner ? 9 : 0], [q, inner ? 9 : 0]]) { pos.push(u.x, u.y, u.z); nor.push(n.x, n.y, n.z); edge.push(e); rim.push(foot.x, foot.y, foot.z); }
+        });
+      }
+      const g = new BufferGeometry();
+      for (const [name, list, size] of [["position", pos, 3], ["normal", nor, 3], ["edge", edge, 1], ["rim", rim, 3]]) g.setAttribute(name, new Float32BufferAttribute(list, size));
+      const m = new Mesh(g, jewelMaterial(absorb)); m.castShadow = true; return m;
+    }
+    const jewels = [
+      { suit: "heart", absorb: [.05, 3.4, 2.4], x: .215, y: .3, z: 60, size: .085, phase: 0 },
+      { suit: "spade", absorb: [3.2, 1.3, .06], x: .8, y: .4, z: 40, size: .08, phase: 1.9 },
+      { suit: "club", absorb: [1.2, 3., .08], x: .275, y: .74, z: -20, size: .06, phase: 3.1 },
+      { suit: "diamond", absorb: [1.1, .06, 3.4], x: .715, y: .2, z: 70, size: .06, phase: 4.4 },
+    ].map(o => { o.mesh = jewel(o.suit, o.absorb); scene.add(o.mesh); return o; });
+    await breathe();
+
+    /* ── フレアときらめき ── */
+    const SPARKS = 40, sparkData = { place: new Float32Array(SPARKS * 4), look: new Float32Array(SPARKS * 4), color: new Float32Array(SPARKS * 3) };
+    const sparkGeometry = new THREE.InstancedBufferGeometry();
+    sparkGeometry.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    sparkGeometry.setIndex([0, 1, 2, 0, 2, 3]);
+    for (const [name, size] of [["place", 4], ["look", 4], ["color", 3]]) sparkGeometry.setAttribute("a" + name, new THREE.InstancedBufferAttribute(sparkData[name], size));
+    const sparkMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      uniforms: { uTime: { value: 0 }, uShift: { value: new Vector2() } },
+      vertexShader: `
+        attribute vec4 aplace, alook; attribute vec3 acolor; uniform float uTime; uniform vec2 uShift; varying vec2 q; varying vec3 vC; varying float vKind;
+        void main() {
+          q = position.xy; vKind = alook.x; float wave = .5 + .5 * sin(uTime * alook.y + alook.z), k = vKind < .5 ? wave * wave * wave : .72 + .28 * wave;
+          vec2 size = vKind < .5 ? vec2(aplace.w * (.35 + .65 * k)) : vKind > 1.5 && vKind < 2.5 ? vec2(aplace.w * (.8 + .2 * wave), alook.w) : vec2(aplace.w);
+          float c = cos(uTime * .5 + alook.z), s = sin(uTime * .5 + alook.z); vec2 p = vKind < .5 ? mat2(c, s, -s, c) * position.xy : position.xy;
+          vec3 at = aplace.xyz; if (vKind > 2.5) at.xy += uShift * alook.w;
+          vC = acolor * k; gl_Position = projectionMatrix * viewMatrix * vec4(at + vec3(p * size, 0.), 1.);
+        }`,
+      fragmentShader: `
+        varying vec2 q; varying vec3 vC; varying float vKind;
+        void main() {
+          float r = length(q), a = 0.; vec3 c = vC;
+          if (vKind < .5) { float s = sqrt(abs(q.x)) + sqrt(abs(q.y)); a = smoothstep(1., .55, s) * 1.6 + exp(-r * r * 14.) * .5; c = mix(vC, vec3(dot(vC, vec3(.5))), smoothstep(.75, .4, s) * .8); }
+          else if (vKind < 1.5) {
+            float t = atan(q.y, q.x), ray = pow(.5 + .5 * cos(t * 12. + .6), 14.) + .6 * pow(.5 + .5 * cos(t * 7. - 1.1), 22.);
+            float fade = pow(max(0., 1. - r), 2.4);
+            a = exp(-r * r * 900.) * 2.6 + exp(-r * 13.) * .62 + ray * fade * .2 + (exp(-abs(q.y) * 190.) * pow(max(0., 1. - abs(q.x)), 2.) + exp(-abs(q.x) * 190.) * pow(max(0., 1. - abs(q.y)), 3.) * .7);
+            c = mix(vC, vec3(1.), clamp(a * .55, 0., 1.));
+          }
+          else if (vKind < 2.5) { float w = pow(max(0., 1. - abs(q.x)), 1.8); a = (exp(-q.y * q.y * 60.) * 1.2 + exp(-abs(q.y) * 5.) * .22) * w * smoothstep(1., .7, abs(q.y)); }
+          else if (vKind < 3.5) { float e = smoothstep(1., .93, r); a = e * (.07 + .2 * smoothstep(.55, 1., r)); }
+          else { a = pow(max(0., 1. - r), 2.) * .8; }
+          gl_FragColor = vec4(c * a, 1.);
+          #include <colorspace_fragment>
+        }`,
+    });
+    const sparkMesh = new Mesh(sparkGeometry, sparkMaterial);
+    sparkMesh.frustumCulled = false; sparkMesh.renderOrder = 5;
+    scene.add(sparkMesh);
+    const setSparks = list => {
+      list.slice(0, SPARKS).forEach((s, i) => { sparkData.place.set([s.x, s.y, s.z, s.size], i * 4); sparkData.look.set([s.kind, s.speed || 0, s.phase || 0, s.extra || 0], i * 4); sparkData.color.set(s.color, i * 3); });
+      sparkGeometry.instanceCount = Math.min(list.length, SPARKS);
+      for (const name of ["aplace", "alook", "acolor"]) sparkGeometry.attributes[name].needsUpdate = true;
+    };
+
+    /* ── ページの各部分：HTML の位置に合わせて置く物 ── */
+    const $ = (q, root = document) => root.querySelector(q), $$ = (q, root = document) => [...root.querySelectorAll(q)];
+    const hero = $(".hero"), stage = $(".stage"), emblem = $(".emblem"), gauge = $(".gauge"), archive = $(".archive"), join = $(".join"), feature = $(".feature"), invite = $(".invite");
+    const props = [];       // Event Archive のカード
+    {
+      const [wide, poster, guestCard] = $$(".fan .card");
+      props.push(
+        { el: wide, mesh: card(snapshot(photos[4], 14, 10, { at: [.5, .5], inset: .5 }), backs.sapphire, wideShape), size: [14, 10], z: 30, turn: [-.12, .12] },
+        { el: poster, mesh: card(snapshot(photos[5], 10, 14, { at: [.5, .5], contain: true, inset: .5 }), backs.ruby), size: [10, 14], z: 92, turn: [-.12, .12] },
+        { el: guestCard, mesh: card(guestFaces[0], backs.ruby), size: [10, 14], z: 150, turn: [-.12, -.2], tilt: true },
+      );
+      $$(".deal .card").forEach((el, i) => props.push({ el, deal: el.closest(".deal"), mesh: card(guestFaces[i + 1], [backs.sapphire, backs.violet, backs.ruby, backs.sapphire][i]), size: [10, 14], z: 40, turn: [-.2, [-.15, -.09, .09, .15][i]], tilt: true, flip: 1, wait: i * .13 }));
+      for (const p of props) {
+        p.hover = { x: 0, y: 0, tx: 0, ty: 0 }; p.floor = p.deal ? -29 : -3;
+        p.shade = shade(p.size[0] - .6, p.size[1] - .6, 1.7, p.deal ? .72 : .6); p.mesh.receiveShadow = !p.deal;
+        scene.add(p.mesh, p.shade);
+      }
+    }
+
+    let dist = 1400, W = 0, H = 0, tall = 0, pageHeight = 0, ratio = 1, quality = 1, built = [];
+    const drop = () => { for (const o of built) { scene.remove(o); o.traverse(m => { m.geometry?.dispose(); if (m.userData.own) for (const t of [].concat(m.material)) { t.map?.dispose(); t.dispose(); } }); } built = []; };
+    const place = (o, own) => { if (own) o.traverse(m => m.userData.own = true); built.push(o); scene.add(o); return o; };
+    const box = el => { const r = el.getBoundingClientRect(); return { x: r.left - W / 2, y: -(r.top + scrollY), w: r.width, h: r.height, cx: r.left + r.width / 2 - W / 2, cy: -(r.top + scrollY + r.height / 2) }; };
+    const RIDGE = [[0, 6], [17, 1], [39, 7], [61, 2], [83, 8], [100, 3]];
+
+    // ふちに沿って光る線（黄緑の芯と紫のにじみ）
+    const neonMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide,
+      vertexShader: `varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying vec2 q; void main() { float d = abs(q.y) * 30.; vec3 c = vec3(.42, .95, .03) * (1. - smoothstep(1.1, 2.1, d)) + vec3(.2, .03, .62) * exp(-d * .16) * .36 * smoothstep(0., 3., d); gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`,
+    });
+    function neonLine(points, z) {
+      const pos = [], uv = [], index = [];
+      points.forEach(([x, y], i) => {
+        const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * 30, ny = (b[0] - a[0]) / l * 30;
+        pos.push(x + nx, y + ny, z, x - nx, y - ny, z); uv.push(0, 1, 0, -1);
+        if (i) { const k = i * 2; index.push(k - 2, k - 1, k, k, k - 1, k + 1); }
+      });
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(index);
+      const m = new Mesh(g, neonMaterial); m.renderOrder = 4; return m;
+    }
+
+    // Event Archive の床：黒い宝石の大きな板。上下の縁はギザギザに割れている
+    const slateMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: 1, envMap: ruddy, envMapIntensity: 1 });
+    function slate(top, bottom, ridge) {
+      const r = random(41), x0 = -W / 2 - 60, span = W + 120, z = -30, deep = 66, bevel = 7;
+      const edge = (y, sign, flip) => RIDGE.map(([px, py]) => flip ? [x0 + span * (1 - px / 100), y - (10 - py) / 10 * ridge] : [x0 + span * px / 100, y + (10 - py) / 10 * ridge]).sort((a, b) => a[0] - b[0]);
+      const up = edge(top, 1, false), low = edge(bottom, -1, true), xs = [...new Set([...up, ...low].map(p => p[0]))].sort((a, b) => a - b);
+      const on = (line, x) => { for (let i = 1; i < line.length; i++) if (x <= line[i][0] + .01) { const [a, b] = [line[i - 1], line[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return line[line.length - 1][1]; };
+      const rows = Math.max(3, Math.round((top - bottom) / Math.max(170, W / 6))), grid = [];
+      for (let j = 0; j <= rows; j++) grid.push(xs.map((x, i) => { const t = clamp(j / rows + (j && j < rows ? (r() - .5) * .8 / rows : 0), 0, 1), px = x + (i && i < xs.length - 1 && j && j < rows ? (r() - .5) * span / xs.length * .7 : 0), a = on(up, px), b = on(low, px); return V(px, a + (b - a) * t, z); }));
+      const tone = p => { const t = clamp((top - p.y) / (top - bottom), 0, 1), k = t < .5 ? t * 2 : t * 2 - 1, [a, b] = t < .5 ? [[27, 3, 9], [28, 8, 52]] : [[28, 8, 52], [7, 11, 40]]; return a.map((v, i) => ((v + (b[i] - v) * k) / 255) ** 2.2 * 1.8); };
+      const facets = [], tri = (a, b, c) => { const k = .75 + r() * .6, m = a.clone().add(b).add(c).divideScalar(3); facets.push([a, b, c, tone(m).map(v => v * k), V((r() - .5) * .11, (r() - .5) * .11, 1).normalize()]); };
+      for (let j = 0; j < rows; j++) for (let i = 0; i < xs.length - 1; i++) { const a = grid[j][i], b = grid[j][i + 1], c = grid[j + 1][i], d = grid[j + 1][i + 1]; if (r() < .5) { tri(a, c, b); tri(b, c, d); } else { tri(a, d, b); tri(a, c, d); } }
+      for (const [line, s] of [[up, 1], [low, -1]]) for (let i = 1; i < line.length; i++) {
+        const [a, b] = [line[i - 1], line[i]].map(([x, y]) => [V(x, y, z), V(x, y + s * bevel, z - bevel), V(x, y + s * bevel, z - deep)]);
+        const quad = (p, q, u, v, c) => s > 0 ? facets.push([p, q, u, c], [q, v, u, c]) : facets.push([p, u, q, c], [q, u, v, c]);
+        quad(a[0], b[0], a[1], b[1], [.03, .008, .06]); quad(a[1], b[1], a[2], b[2], [.006, .001, .012]);
+      }
+      const m = new Mesh(facetGeometry(facets), slateMaterial);
+      const group = new Group(); group.add(m, neonLine(up.map(([x, y]) => [x, y + bevel]), z - bevel + 1), neonLine(low.map(([x, y]) => [x, y - bevel]), z - bevel + 1));
+      return group;
+    }
+
+    // 2026 年のパネル：エメラルドカットの大きなルビー 1 石。右上はアメジスト，左下はサファイアの色に移る
+    function emerald(b0, cut, front, text) {
+      const b = { ...b0, x: b0.x - 6, y: b0.y + 6, w: b0.w + 12, h: b0.h + 12 }, s = b.w / 2, H = b.h / b.w, c = cut / s, q = Math.SQRT1_2, m = Math.min(1, H), planes = [];
+      const sides = [[1, 0, 1], [-1, 0, 1], [0, 1, H], [0, -1, H], ...[[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, y]) => [x * q, y * q, (1 + H - c) * q])];
+      // 外から inset だけ入り，高さ z の所を通る，傾き tilt の面を 1 周ぶん
+      const step = (inset, z, tilt, up) => { for (const [x, y, d] of sides) planes.push([x * Math.sin(tilt), y * Math.sin(tilt), up * Math.cos(tilt), (d - inset) * Math.sin(tilt) + up * z * Math.cos(tilt)]); };
+      const i1 = cut * .42 / s, i2 = cut * .78 / s, z1 = i1 * Math.tan(.86), z2 = z1 + i2 * Math.tan(.48);
+      planes.push([0, 0, 1, z2]); step(0, 0, .86, 1); step(i1, z1, .48, 1);
+      const p1 = .2 * m, p2 = .52 * m, d1 = p1 * Math.tan(.95), d2 = d1 + (p2 - p1) * Math.tan(.7);
+      step(0, 0, .95, -1); step(p1, -d1, .7, -1); step(p2, -d2, .4, -1);
+      const wide = text.x > b.cx - 20, edge = wide ? (text.x - b.cx) / s : (b.cy - text.y) / s;     // 文字の始まる所
+      const dim = wide ? [3.4, 0, 1 - edge * 3.4, .3] : [0, -3.2 / Math.max(1, H * .6), 1 + edge * 3.2 / Math.max(1, H * .6) * -1, .34];
+      const material = crystalMaterial(planes, 1, { uEdge: { value: 2.2 / s }, uSide: { value: new Vector4(1 + H - .62 * m, .5 * m, 1 + H - .75 * m, .5 * m) }, uDim: { value: new Vector4(...dim) } }, { SLAB: 1 });
+      const g = polyhedron(planes);
+      g.setAttribute("aAbsorb", new THREE.InstancedBufferAttribute(new Float32Array([.1, 4.4, 3.1].map(v => v / Math.max(1, H * .8))), 3));
+      g.setAttribute("aTone", new THREE.InstancedBufferAttribute(new Float32Array([0, 0, 0, 1]), 4));
+      const stone = new THREE.InstancedMesh(g, material, 1), low = front - z2 * s;
+      stone.setMatrixAt(0, new Matrix4().compose(V(b.cx, b.cy, low), new Quaternion(), V(s, s, s))); stone.frustumCulled = false;
+      // 金の枠：断面を外周に沿って 1 周させ，角には爪を立てる
+      const loop = k => { const e = k * Math.tan(Math.PI / 8); return [[cut - e, -k], [b.w - cut + e, -k], [b.w + k, cut - e], [b.w + k, b.h - cut + e], [b.w - cut + e, b.h + k], [cut - e, b.h + k], [-k, b.h - cut + e], [-k, cut - e]].map(([x, y]) => [b.x + x, b.y - y]); };
+      const t = clamp(cut / 30, .6, 1.1), top = front - 5 * t, section = [[-9, top - 15], [-5, top - 5], [1, top], [8, top - .5], [13, top - 6], [16, top - 16], [16, -40]], band = [];
+      for (let k = 1; k < section.length; k++) { const A = loop(section[k - 1][0] * t), C = loop(section[k][0] * t); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, u = V(...A[i], section[k - 1][1]), v = V(...A[j], section[k - 1][1]), x = V(...C[i], section[k][1]), y = V(...C[j], section[k][1]); band.push([u, v, x], [v, y, x]); } }
+      const group = new Group(), under = shade(b.w + 24 * t, b.h + 24 * t, 26 * t, .8);
+      under.position.set(b.cx + 12 * t, b.cy - 22 * t, -29.4);
+      group.add(under, stone, new Mesh(facetGeometry(band), GOLD));
+      const claw = new THREE.SphereGeometry(1, 20, 14), corners = loop(3 * t);
+      for (const [x, y] of corners) { const k = new Mesh(claw, GOLD); k.position.set(x, y, top - 1); k.scale.set(7 * t, 7 * t, 6 * t); group.add(k); }
+      // 四隅にはマークの形の小さな宝石をとめる
+      [[7, 0, "heart", [.05, 3.4, 2.4]], [1, 2, "spade", [3.2, 1.3, .06]], [5, 6, "club", [1.2, 3., .08]], [3, 4, "diamond", [1.1, .06, 3.4]]].forEach(([i, j, suit, absorb]) => {
+        const k = jewel(suit, absorb); k.position.set((corners[i][0] + corners[j][0]) / 2, (corners[i][1] + corners[j][1]) / 2, top + 6 * t); k.scale.setScalar(17 * t); k.castShadow = false; group.add(k);
+      });
+      return group;
+    }
+
+    /* ── 位置合わせ：HTML の寸法を測って，すべてを置き直す ── */
+    let caves = [], brink = [0, 0], margin = 0, layoutKey = "", stageBox, logoAt, logoScale, orbitAt, unit = 10, radius = 300, tiltX = 0, shadowTexel = 1;
+    function layout(force) {
+      W = document.documentElement.clientWidth;
+      const touch = matchMedia("(pointer: coarse)").matches, vh = innerHeight;
+      if (force || !H || !touch || Math.abs(vh - H) > 140) H = vh;       // スマホのアドレスバーの出入りでは作り直さない
+      pageHeight = document.body.scrollHeight;
+      margin = Math.round(Math.max(96, H * .11)); tall = Math.min(H + margin * 2, pageHeight);
+      dist = clamp(H * 1.55, 940, 1500);
+      camera.fov = 2 * Math.atan(H / 2 / dist) * 180 / Math.PI; camera.aspect = W / H;
+      ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (W * tall))) * quality;
+      renderer.setPixelRatio(ratio); renderer.setSize(W, tall, false); canvas.style.height = tall + "px";
+
+      const c = key.shadow.camera, ext = [W / 2 + 160, H / 2 + 260];
+      c.left = -ext[0]; c.right = ext[0]; c.top = ext[1]; c.bottom = -ext[1]; c.near = 10; c.far = 2600; c.updateProjectionMatrix();
+      shadowTexel = ext[0] * 2 / 2048;
+
+      stageBox = box(stage);
+      const e = box(emblem), css = getComputedStyle(gauge), o = $(".orbit").getBoundingClientRect();
+      logoScale = parseFloat(getComputedStyle(emblem).width) / 1254;
+      logoAt = V(stageBox.cx, e.cy, 0);
+      radius = parseFloat(css.width); unit = parseFloat(css.height); tiltX = parseFloat(css.rotate) * Math.PI / 180;
+      orbitAt = V(stageBox.cx, stageBox.y - parseFloat(getComputedStyle($(".orbit")).top), 0);
+      // 手前に来たカードの下端が，すぐ下の文字にかからない大きさにする
+      for (let n = 0; n < 16; n++) {
+        const back = radius * Math.cos(tiltX) - unit * 7 * Math.sin(tiltX), low = orbitAt.y - radius * Math.sin(tiltX) - unit * 7 * Math.cos(tiltX);
+        if (-H / 2 + (low + H / 2) * dist / (dist - back) > stageBox.y - stageBox.h - 6) break;
+        radius *= .985; unit *= .985; orbitAt.y += stageBox.h * .002;
+      }
+      for (const m of titleGlyphs) {
+        const b = box(m.userData.line), em = parseFloat(getComputedStyle(m.userData.line).fontSize);
+        m.userData.home = V(b.x + em * (m.userData.i * 1.05 + .5), b.y - em * (1.086 - .38), 3); m.userData.em = em;
+      }
+      {
+        const h = $(".sec-title"), text = [...h.childNodes].find(n => n.nodeType === 3 && n.data.trim()) || h, range = document.createRange(), em = parseFloat(getComputedStyle(h).fontSize);
+        range.selectNodeContents(text);
+        const r = range.getBoundingClientRect();
+        heading.position.set(r.left + r.width / 2 - W / 2, -(r.top + scrollY + em * (1.125 - .33)), 6); heading.scale.setScalar(em);
+      }
+      for (const p of props) {
+        const host = box(p.el.parentElement), s = getComputedStyle(p.el), em = parseFloat(s.fontSize), v = n => parseFloat(s.getPropertyValue(n)) || 0;
+        p.em = em; p.at = V(host.cx + v("--tx") * em, host.cy - v("--ty") * em, p.z * Math.min(1, em / 14)); p.fan = -v("--fan") * Math.PI / 180;
+      }
+
+      const key2 = [W, H, pageHeight].join();
+      if (key2 !== layoutKey || force) {
+        layoutKey = key2; drop();
+        const h = box(hero), a = box(archive), j = box(join), f = box(feature), n = box(invite), small = W < 700;
+        uniforms.uVeil.value.set(-box($(".hero-copy")).y - 105, -a.y + 200, .62, 0);
+        const ridge = clamp(W * .045, 24, 66);
+        caves = [
+          [place(wall({ x0: -W * .85, x1: W * .85, y0: h.y + 420, y1: h.y - h.h - 620, cell: clamp(Math.max(W, h.h) / 5.2, 150, 280), seed: 20210918 })),
+            place(crystalRing({ cx: 0, cy: h.cy, w: W, h: h.h, count: small ? 110 : 170, seed: 77, reach: 1.35, shelf: -1 }))],
+          [place(wall({ x0: -W * .85, x1: W * .85, y0: j.y + 700, y1: j.y - j.h - 640, cell: clamp(Math.max(W, j.h) / 5.2, 150, 280), seed: 88, light: [.5, .5], blueFrom: .5 })),
+            place(crystalRing({ cx: 0, cy: j.cy, w: W, h: j.h, count: small ? 130 : 220, seed: 131, blueFrom: .5, shelf: 1 }))],
+        ];
+        brink = [-a.y + ridge * .7, -j.y - ridge * .7];      // 黒い板の上端と下端（ページの高さ）
+        place(slate(a.y, j.y, ridge));
+        place(emerald(f, clamp(W * .026, 18, 34), -4, box($(".feature-copy"))));
+        // 連絡先：白い厚紙と，その後ろに重なる 3 枚
+        const iw = invite.offsetWidth, ih = invite.offsetHeight, rr = parseFloat(getComputedStyle(invite).borderTopLeftRadius) || 22, em = 30;
+        const plate = new Mesh(slabGeometry(iw, ih, rr, 24, 6), [white(new THREE.MeshPhysicalMaterial({ color: 0xfff6f2, roughness: .5, clearcoat: .6, clearcoatRoughness: .12, envMapIntensity: .8 })), GOLD, GOLD]);
+        plate.position.set(n.cx, n.cy, -14); plate.rotation.z = -parseFloat(getComputedStyle(invite).rotate || 0) * Math.PI / 180;
+        plate.castShadow = plate.receiveShadow = true; place(plate);
+        [["ruby", 8, -52], ["sapphire", -6, -88], ["violet", -14, -124]].forEach(([name, deg, z]) => {
+          const [tones, rim] = BACKS[name], m = new Mesh(slabGeometry(iw, ih, rr, 22, 6), [back(...tones, iw / em, ih / em), GOLD, rim]);
+          m.material[0].map.anisotropy = maxAniso; m.position.set(n.cx, n.cy, z); m.rotation.z = deg * Math.PI / 180; m.castShadow = m.receiveShadow = true; place(m);
+        });
+      }
+
+      const S = stageBox, sx = k => S.x + S.w * k, sy = k => S.y - S.h * k, u = clamp(S.h / 520, .6, 1.2), narrow = tiltX > .3;
+      setSparks([
+        { kind: 1, x: narrow ? logoAt.x - 1254 * logoScale * .5 : logoAt.x - W * .115, y: logoAt.y + 1254 * logoScale * (narrow ? .22 : .27), z: 40, size: clamp(W * .24, 130, 340), speed: .9, color: [.55, .72, 1] },
+        { kind: 2, x: logoAt.x, y: logoAt.y + 26 * u, z: 50, size: W * .8, extra: 5, speed: .97, color: [1, .82, .86] },
+        { kind: 2, x: logoAt.x, y: logoAt.y + 14 * u, z: 50, size: W * .62, extra: 9, speed: .97, phase: 1, color: [.22, .42, 1] },
+        ...(narrow ? [] : [{ kind: 3, x: sx(.6), y: sy(.62), z: 200, size: 46 * u, extra: -90, color: [.12, .5, .7] }, { kind: 3, x: sx(.24), y: sy(.1), z: 160, size: 34 * u, extra: 110, color: [.42, .2, 1] }]),
+        { kind: 3, x: sx(.77), y: sy(.8), z: 260, size: 26 * u, extra: -150, color: [.45, .8, .12] },
+        ...[[12, 30, 26], [24, 12, 16], [31, 78, 20], [39, 20, 30], [58, 9, 18], [66, 30, 34], [73, 74, 22], [84, 26, 18], [91, 52, 28], [49, 86, 16], [7, 58, 18], [62, 60, 14]].map(([x, y, s], n) =>
+          ({ kind: 0, x: sx(x / 100), y: sy(y / 100), z: 90, size: s * .9 * (narrow ? .8 : 1), speed: 2 + (n * 7 % 5) * .3, phase: n * 1.9, color: [[1, .6, .7], [.45, .66, 1], [.66, 1, .24]][n % 3] })),
+      ]);
+    }
+
+    /* ── 1 コマ描く ── */
+    const look = new Vector2(), ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 4), over = t => { t = clamp(t, 0, 1); return 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2); };
+    function render(dt) {
+      const y = scrollY, t = state.clock, top = clamp(y - margin, 0, Math.max(0, pageHeight - tall)), ex = state.px * Math.min(110, W * .07), ey = -state.py * Math.min(70, H * .07);
+      canvas.style.transform = "translate3d(0," + top + "px,0)";
+      camera.position.set(ex, -(y + H / 2) + ey, dist);
+      camera.setViewOffset(W, H, -ex, top - y + ey, W, tall);
+      uniforms.uPage.value.set(top + tall, 1 / ratio);
+      look.set(state.px * .42 + Math.sin(y * .0021) * .3 + Math.sin(t * .23) * .16, state.py * .2 + Math.cos(t * .19) * .09);
+      uniforms.uLook.value.copy(look); scene.environmentRotation.set(look.y, look.x, 0);
+      for (const m of shiny) m.envMapRotation.copy(scene.environmentRotation);
+      slateMaterial.envMapRotation.copy(scene.environmentRotation);
+      const ty = Math.round(camera.position.y / shadowTexel) * shadowTexel;
+      key.target.position.set(0, ty, 0); key.position.set(-430, ty + 640, 1050);
+      lamp.intensity = state.pointer ? 1.5e3 : 0; lamp.position.set(state.mx - W / 2, -(y + state.my), 230);
+
+      caves[0].forEach(o => o.visible = top < brink[0]); caves[1].forEach(o => o.visible = top + tall > brink[1]);      // 板に隠れて見えない側は描かない
+      const inHero = y < -archiveTop() + 120, g = ease(state.grow / 1), intro = state.intro;
+      logo.visible = orbit.visible = title.visible = sparkMesh.visible = inHero;
+      for (const o of [...loose, ...jewels]) o.mesh.visible = inHero;
+      if (inHero) {
+        const pop = over(intro * 1.6);
+        logo.position.copy(logoAt); logo.scale.setScalar(logoScale * (.6 + .4 * pop));
+        logoBody.rotation.set(state.py * .16 + Math.sin(t * .7) * .035, state.px * .3 + Math.sin(t * .53) * .11 + (1 - ease(intro * 1.1)) * -1.5, 0);
+        for (const s of islands) { s.position.z = s.userData.z + Math.sin(t * .9 + s.userData.phase) * 9; s.rotation.z = Math.sin(t * .6 + s.userData.phase) * .12; }
+        orbit.position.copy(orbitAt); orbit.rotation.set(tiltX - state.py * .03, 0, 4 * Math.PI / 180, "ZXY");
+        ring.rotation.y = (state.angle - (1 - g) * 250) * Math.PI / 180;
+        for (const m of ringCards) { m.position.z = radius * (.12 + g * .88); m.scale.setScalar(unit * (tiltX > .3 ? .9 : 1)); }
+        const S = stageBox;
+        for (const o of loose) {
+          const s = o.unit * Math.min(unit * 1.25, 14) * (o.blur ? (W < 821 ? .78 : .9) : 1), a = Math.sin(t * o.speed + o.phase);
+          o.mesh.position.set(S.x + S.w * o.x + (o.z > 200 ? (S.w * (o.x - .5)) * -.18 : 0), S.y - S.h * o.y + Math.sin(t * o.speed * 1.3 + o.phase) * 14 + (o.z > 200 ? (S.y - S.h * o.y - camera.position.y) * -.2 : 0), o.z);
+          o.mesh.scale.setScalar(s * g); o.mesh.quaternion.setFromAxisAngle(o.axis, o.blur ? a * .55 + (o.over ? 3.7 : .5) : t * o.speed + o.phase);
+        }
+        for (const o of jewels) {
+          const s = S.h * o.size * (W < 821 ? 1.1 : 1);
+          o.mesh.position.set(S.x + S.w * o.x, S.y - S.h * o.y + Math.sin(t * .8 + o.phase) * 9, o.z);
+          o.mesh.scale.setScalar(s * over(intro * 1.4 - .35)); o.mesh.rotation.set(Math.sin(t * .5 + o.phase) * .22, Math.sin(t * .42 + o.phase) * .75 + state.px * .3, Math.sin(t * .31 + o.phase) * .16);
+        }
+        for (const m of titleGlyphs) {
+          const { home, em, order } = m.userData, k = over((intro * 1.9 - .5 - order * .045) * 1.5);
+          m.position.copy(home); m.scale.setScalar(em * Math.max(.001, k)); m.rotation.set(-.44 - state.py * .12 + (1 - k) * -1.2, state.px * .16 + Math.sin(t * .8 - order * .35) * .07, 0);
+        }
+        sparkMaterial.uniforms.uTime.value = t; sparkMaterial.uniforms.uShift.value.set(state.px, -state.py);
+      }
+      heading.rotation.set(-.36 + clamp((heading.position.y - camera.position.y) / H, -1, 1) * .3, state.px * .1, 0);
+      let moving = false;
+      for (const p of props) {
+        const h = p.hover, k = 1 - Math.exp(-9 * dt);
+        h.x += (h.tx - h.x) * k; h.y += (h.ty - h.y) * k;
+        if (p.flip) { if (!p.deal.classList.contains("is-facedown")) { if (p.wait > 0) p.wait -= dt; else p.flip = Math.max(0, p.flip - dt / 1.05); } if (state.still) p.flip = 0; }
+        const turn = p.flip ? 1 - ease(1 - p.flip) : 0, away = clamp((p.at.y - camera.position.y) / H, -1, 1);
+        p.mesh.position.set(p.at.x, p.at.y, p.at.z + Math.sin(Math.min(1, turn) * Math.PI) * 70);
+        p.mesh.rotation.set(p.turn[0] + away * .22 - h.y * .3, p.turn[1] + h.x * .42 + turn * Math.PI, p.fan, "ZXY");
+        p.mesh.scale.setScalar(p.em);
+        const lift = p.mesh.position.z - p.floor;
+        p.shade.position.set(p.at.x + lift * .3, p.at.y - lift * .46, p.floor); p.shade.rotation.z = p.fan;
+        p.shade.scale.set(p.em * Math.max(.12, Math.abs(Math.cos(p.mesh.rotation.y))), p.em, 1);
+        p.mesh.visible = p.shade.visible = Math.abs(p.at.y - camera.position.y) < H;
+        if (Math.abs(h.tx - h.x) + Math.abs(h.ty - h.y) > .004 || (p.flip && !p.deal.classList.contains("is-facedown"))) moving = true;
+      }
+      renderer.render(scene, camera);
+      return moving;
+    }
+    const archiveTop = () => box(archive).y;
+
+    /* ── 触ったカードを傾ける ── */
+    for (const p of props.filter(p => p.tilt)) {
+      const area = p.deal ? p.el.parentElement : $(".fan");
+      area.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" || state.still) return;
+        const r = p.el.getBoundingClientRect(), x = (event.clientX - r.left) / r.width * 2 - 1, y = (event.clientY - r.top) / r.height * 2 - 1, inside = Math.abs(x) < 1.1 && Math.abs(y) < 1.1;
+        p.hover.tx = inside ? x : 0; p.hover.ty = inside ? y : 0; state.wake();
+      });
+      area.addEventListener("pointerleave", () => { p.hover.tx = p.hover.ty = 0; state.wake(); });
+    }
+
+    layout(true);
+    await renderer.compileAsync(scene, camera);
+    render(0);
+    if (broken) throw new Error("この端末では 3D の計算式が動きません");
+    develop();
+    return {
+      render, layout,
+      // 重いときは画素を減らし，それでも重ければ影を止める
+      lighten() { if (quality > .55) quality *= .82; else if (key.castShadow) key.castShadow = false; else return false; ratio = 0; layout(); return true; },
+      onLost: f => canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); f(); }),
+      info: () => renderer.info.render,
+    };
+  }
   </script>
 </body>
 </html>
